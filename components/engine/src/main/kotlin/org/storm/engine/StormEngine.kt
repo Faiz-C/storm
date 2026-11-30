@@ -7,6 +7,7 @@ import org.storm.core.context.Context
 import org.storm.core.event.EventManager
 import org.storm.core.extensions.scheduleOnInterval
 import org.storm.core.graphics.render.RenderingEngine
+import org.storm.core.graphics.transform.Transform
 import org.storm.core.input.InputManager
 import org.storm.core.sound.SoundManager
 import org.storm.core.utils.toMilliseconds
@@ -202,10 +203,12 @@ class StormEngine(
         // Capture the current state of the game here so the next steps of the game loop doesn't
         // get disrupted by potential changes to the current state
         val frameState = this.currentState!!
+        val transforms = frameState.transforms
+        val colliders = frameState.colliders
 
         // Capture current states of all available transforms
-        frameState.transforms.forEach {
-            it.save()
+        for (transform in transforms) {
+            transform.sim.save()
         }
 
         // Stage 1 Event Processing: Inputs and other async events
@@ -232,7 +235,7 @@ class StormEngine(
             while (this.accumulator >= this.fixedTimeStepInterval) {
                 // To keep consistent physics regardless of hiccups in time taken in the loop we add the *fixed
                 // time step* value instead of the elapsed seconds.
-                this.physicsEngine.update(frameState.colliders, timeStepSeconds)
+                this.physicsEngine.update(colliders, timeStepSeconds)
                 this.accumulator -= this.fixedTimeStepInterval
             }
         }
@@ -244,10 +247,14 @@ class StormEngine(
         // Stage 2 Event Processing: Produced events from game updates
         EventManager.processEvents()
 
+        for (transform in transforms) {
+            transform.updateRenderTransform(alpha)
+        }
+
         // Finally render using the provided rendering engine
         // We don't record here because this may not be where rendering actually occurs. The rendering engine
         // is responsible for recording render timings.
-        this.renderingEngine.render(alpha) {
+        this.renderingEngine.render {
             this@StormEngine.currentState!!.render(this, 0.0, 0.0)
         }
 
