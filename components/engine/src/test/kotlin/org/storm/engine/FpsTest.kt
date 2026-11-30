@@ -5,6 +5,7 @@ import javafx.stage.Stage
 import kotlinx.coroutines.runBlocking
 import org.storm.core.graphics.Resolution
 import org.storm.core.graphics.render.RenderContext
+import org.storm.core.graphics.transform.Transform
 import org.storm.core.input.ActionState
 import org.storm.core.input.InputManager
 import org.storm.core.input.InputState
@@ -29,6 +30,8 @@ class FpsTest: Application() {
 
         val state = object: GameState {
             override val colliders: Set<Collider> = setOf()
+
+            override val transforms: Set<Transform> = setOf()
 
             override fun getActionState(inputState: InputState): ActionState {
                 return ActionState(emptyMap())

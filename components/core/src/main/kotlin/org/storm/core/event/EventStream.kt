@@ -23,7 +23,7 @@ class EventStream<T> internal constructor(val id: String): AutoCloseable {
      * Thread-safe queue of pending events to be processed during [process].
      */
     private val pendingEvents: Queue<T> = ConcurrentLinkedQueue()
-    private val listeners = CopyOnWriteArrayList<suspend (T) -> Unit>() // Thread safe list that is good for minimum writes
+    private val listeners = CopyOnWriteArrayList<(T) -> Unit>() // Thread safe list that is good for minimum writes
 
     /**
      * Publishes an event and adds it to the queue to be processed during [process].
@@ -47,7 +47,7 @@ class EventStream<T> internal constructor(val id: String): AutoCloseable {
      * @param listener The suspend function to handle events.
      * @return A lambda that closes the listener
      */
-    fun subscribe(listener: suspend (T) -> Unit): () -> Unit {
+    fun subscribe(listener: (T) -> Unit): () -> Unit {
         listeners.add(listener)
         return { listeners.remove(listener) }
     }
@@ -64,7 +64,7 @@ class EventStream<T> internal constructor(val id: String): AutoCloseable {
      * Ensure you are not looping events.
      *
      */
-    internal suspend fun process() {
+    internal fun process() {
         while (true) {
             val event = pendingEvents.poll() ?: break
             notify(event)
@@ -80,7 +80,7 @@ class EventStream<T> internal constructor(val id: String): AutoCloseable {
      * Calls all consumers for the given event, catching and logging exceptions per consumer.
      * @param event The event to notify consumers about.
      */
-    private suspend fun notify(event: T) {
+    private fun notify(event: T) {
         this.listeners.forEach {
             try {
                 it(event)

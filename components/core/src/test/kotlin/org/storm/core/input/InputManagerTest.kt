@@ -36,7 +36,7 @@ class InputManagerTest {
     }
 
     @Test
-    fun testProcessInputs() = runBlocking {
+    fun testProcessInputs() {
         inputManager.processInput(InputEvent("w", "test"))
 
         inputManager.updateInputState(toMilliseconds(System.nanoTime()))
@@ -62,7 +62,7 @@ class InputManagerTest {
     }
 
     @Test
-    fun testDebounce() = runBlocking {
+    fun testDebounce() {
         inputManager.processInput(InputEvent("w", "test"))
         inputManager.processInput(InputEvent("w", "test"))
         inputManager.processInput(InputEvent("w", "test2"))
@@ -102,7 +102,7 @@ class InputManagerTest {
     }
 
     @Test
-    fun testActionCombinations() = runBlocking {
+    fun testActionCombinations() {
         inputManager.processInput(InputEvent("d", "test"))
         inputManager.processInput(InputEvent("space", "test"))
 

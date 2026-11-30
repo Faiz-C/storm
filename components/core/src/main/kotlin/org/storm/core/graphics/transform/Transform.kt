@@ -4,10 +4,14 @@ import org.storm.core.utils.linearAngleInterpolation
 import org.storm.core.utils.linearInterpolate
 import kotlin.math.abs
 
-data class Transform(
+class Transform(
     val sim: SimulationTransform = SimulationTransform(),
     val render: RenderTransform = RenderTransform()
 ) {
+
+    constructor(builder: SimulationTransform.Data.() -> Unit) : this() {
+        this.sim.current.builder()
+    }
 
     /**
      * Converts simulation transform information to render transform information for game entities to use.

@@ -4,8 +4,6 @@ import javafx.application.Application
 import javafx.scene.input.KeyEvent
 import javafx.scene.input.MouseEvent
 import javafx.stage.Stage
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.javafx.JavaFx
 import kotlinx.coroutines.runBlocking
 import org.storm.core.context.Context
 import org.storm.core.context.loadMappers
@@ -42,31 +40,29 @@ class StormEngineTest : Application() {
         EventManager.registerJfxKeyEvents(window)
         EventManager.registerJfxMouseEvents(window)
 
-        runBlocking {
-            stormEngine.registerState(Controls.ONE, AtRestTestState())
-            stormEngine.registerState(Controls.TWO, BouncingBallTestState())
-            stormEngine.registerState(Controls.THREE, ParticleTestState())
-            stormEngine.registerState(Controls.FOUR, CircleCornerTestState())
+        stormEngine.registerState(Controls.ONE, AtRestTestState())
+        stormEngine.registerState(Controls.TWO, BouncingBallTestState())
+        stormEngine.registerState(Controls.THREE, ParticleTestState())
+        stormEngine.registerState(Controls.FOUR, CircleCornerTestState())
 
-            EventManager.getJfxKeyEventStream().subscribe {
-                when (it.eventType) {
-                    KeyEvent.KEY_PRESSED -> inputManager.processInput(InputEvent(it.code.name, it, true))
-                    KeyEvent.KEY_RELEASED -> inputManager.processInput(InputEvent(it.code.name, it, false))
-                }
+        EventManager.getJfxKeyEventStream().subscribe {
+            when (it.eventType) {
+                KeyEvent.KEY_PRESSED -> inputManager.processInput(InputEvent(it.code.name, it, true))
+                KeyEvent.KEY_RELEASED -> inputManager.processInput(InputEvent(it.code.name, it, false))
             }
-
-            EventManager.getJfxMouseEventStream().subscribe {
-                when (it.eventType) {
-                    MouseEvent.MOUSE_PRESSED -> inputManager.processInput(InputEvent(it.button.name, it))
-                    MouseEvent.MOUSE_RELEASED -> inputManager.processInput(InputEvent(it.button.name, it))
-                    MouseEvent.MOUSE_MOVED -> inputManager.processInput(InputEvent("mouse-moved", it))
-                }
-            }
-
-            stormEngine.fpsChangeAllow = false
-            stormEngine.swapState(Controls.THREE)
-            stormEngine.run()
         }
+
+        EventManager.getJfxMouseEventStream().subscribe {
+            when (it.eventType) {
+                MouseEvent.MOUSE_PRESSED -> inputManager.processInput(InputEvent(it.button.name, it))
+                MouseEvent.MOUSE_RELEASED -> inputManager.processInput(InputEvent(it.button.name, it))
+                MouseEvent.MOUSE_MOVED -> inputManager.processInput(InputEvent("mouse-moved", it))
+            }
+        }
+
+        stormEngine.fpsChangeAllow = false
+        stormEngine.swapState(Controls.THREE)
+        stormEngine.run()
 
         primaryStage.scene = window
         primaryStage.show()

@@ -52,12 +52,10 @@ class StoryBoardEngineTest : Application() {
             ActionState(activeActions)
         }
 
-        runBlocking {
-            EventManager.getJfxKeyEventStream().subscribe {
-                when (it.eventType) {
-                    KeyEvent.KEY_PRESSED -> inputManager.processInput(InputEvent(it.code.name, it, true))
-                    KeyEvent.KEY_RELEASED -> inputManager.processInput(InputEvent(it.code.name, it, false))
-                }
+        EventManager.getJfxKeyEventStream().subscribe {
+            when (it.eventType) {
+                KeyEvent.KEY_PRESSED -> inputManager.processInput(InputEvent(it.code.name, it, true))
+                KeyEvent.KEY_RELEASED -> inputManager.processInput(InputEvent(it.code.name, it, false))
             }
         }
 

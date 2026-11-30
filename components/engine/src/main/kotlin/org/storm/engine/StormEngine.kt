@@ -7,9 +7,9 @@ import org.storm.core.context.Context
 import org.storm.core.event.EventManager
 import org.storm.core.extensions.scheduleOnInterval
 import org.storm.core.graphics.render.RenderingEngine
-import org.storm.core.graphics.transform.Transform
 import org.storm.core.input.InputManager
 import org.storm.core.sound.SoundManager
+import org.storm.core.telemetry.TelemetryTracker
 import org.storm.core.utils.toMilliseconds
 import org.storm.core.utils.toSeconds
 import org.storm.engine.events.ENGINE_EVENT_STREAM_ID
@@ -17,7 +17,6 @@ import org.storm.engine.events.EngineEvent
 import org.storm.engine.events.getEngineEventStream
 import org.storm.engine.exception.StormEngineException
 import org.storm.engine.state.GameState
-import org.storm.core.telemetry.TelemetryTracker
 import org.storm.physics.PhysicsEngine
 
 /**
@@ -116,7 +115,7 @@ class StormEngine(
      * @param stateId unique id to identify the state by
      * @param state   State to add
      */
-    suspend fun registerState(stateId: String, state: GameState) {
+    fun registerState(stateId: String, state: GameState) {
         state.onRegister(this.physicsEngine, this.soundManager)
         this.states[stateId] = state
     }
@@ -126,7 +125,7 @@ class StormEngine(
      *
      * @param stateId unique id of the State to remove
      */
-    suspend fun unregisterState(stateId: String) {
+    fun unregisterState(stateId: String) {
         this.states[stateId]?.onUnregister(this.physicsEngine, this.soundManager)
         this.states.remove(stateId)
     }
@@ -137,7 +136,7 @@ class StormEngine(
      *
      * @param stateId unique id of the state to switch to
      */
-    suspend fun swapState(stateId: String) {
+    fun swapState(stateId: String) {
         val newState = this.states[stateId] ?: throw StormEngineException("could not find state for id $stateId")
 
         swapState(newState)
@@ -149,7 +148,7 @@ class StormEngine(
      *
      * @param newState the new state to switch to
      */
-    suspend fun swapState(newState: GameState) {
+    fun swapState(newState: GameState) {
         if (newState == this.currentState) return
 
         // Stop the engine temporarily during the swap
@@ -178,7 +177,7 @@ class StormEngine(
     /**
      * Internal run method which represents the game loop and actually runs the engine
      */
-    private suspend fun runGameLogic() {
+    private fun runGameLogic() {
         if (this.paused || !this.running || this.currentState == null) return
 
         val now = System.nanoTime()
@@ -247,6 +246,8 @@ class StormEngine(
         // Stage 2 Event Processing: Produced events from game updates
         EventManager.processEvents()
 
+        // Update render transforms with the calculated alpha value for frame smoothing and ready them for
+        // game entities to use them directly.
         for (transform in transforms) {
             transform.updateRenderTransform(alpha)
         }

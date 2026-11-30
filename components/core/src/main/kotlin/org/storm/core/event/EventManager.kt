@@ -69,7 +69,7 @@ object EventManager: AutoCloseable {
     /**
      * Processes all queued events for all registered event streams
      */
-    suspend fun processEvents() {
+    fun processEvents() {
         eventStreams.values.forEach { stream ->
             stream.process()
         }
@@ -80,7 +80,7 @@ object EventManager: AutoCloseable {
      *
      * @param eventStreamId ID of the event stream to process
      */
-    suspend fun processEvents(eventStreamId: String) {
+    fun processEvents(eventStreamId: String) {
         eventStreams[eventStreamId]?.process()
     }
 
