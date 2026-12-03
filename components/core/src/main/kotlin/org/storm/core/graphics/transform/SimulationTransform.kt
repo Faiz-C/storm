@@ -8,8 +8,6 @@ data class SimulationTransform(
     data class Data(
         var x: Double = 0.0,
         var y: Double = 0.0,
-        var width: Double = 0.0,
-        var height: Double = 0.0,
         var rotation: Double = 0.0,
         var xScale: Double = 1.0,
         var yScale: Double = 1.0
@@ -21,8 +19,6 @@ data class SimulationTransform(
     fun save() {
         this.previous.x = this.current.x
         this.previous.y = this.current.y
-        this.previous.width = this.current.width
-        this.previous.height = this.current.height
         this.previous.rotation = this.current.rotation
         this.previous.xScale = this.current.xScale
         this.previous.xScale = this.current.yScale
@@ -34,8 +30,6 @@ data class SimulationTransform(
     fun restore() {
         this.current.x = this.previous.x
         this.current.y = this.previous.y
-        this.current.width = this.previous.width
-        this.current.height = this.previous.height
         this.current.rotation = this.previous.rotation
         this.current.xScale = this.previous.xScale
         this.current.yScale = this.previous.yScale

@@ -19,6 +19,10 @@ class Transform(
      * @param alpha a value between [0.0, 1.0] which represents how far along the game logic is to the next complete cycle.
      */
     fun updateRenderTransform(alpha: Double) {
+        require(alpha in 0.0 .. 1.0) {
+            "alpha value must be in range [0.0, 1.0]"
+        }
+
         // First interpolate the scale, as we will be applying this across other data values
         val isx = linearInterpolate(sim.previous.xScale, sim.current.xScale, alpha)
         val isy = linearInterpolate(sim.previous.yScale, sim.current.yScale, alpha)
@@ -26,8 +30,6 @@ class Transform(
         // Interpolate and scale the other data values
         render.x = linearInterpolate(sim.previous.x, sim.current.x, alpha)
         render.y = linearInterpolate(sim.previous.y, sim.current.y, alpha)
-        render.width = linearInterpolate(sim.previous.width, sim.current.width, alpha) * abs(isx)
-        render.height = linearInterpolate(sim.previous.height, sim.current.height, alpha) * abs(isy)
         render.rotation = linearAngleInterpolation(sim.previous.rotation, sim.current.rotation, alpha)
         render.flipX = isx < 0.0
         render.flipY = isy < 0.0

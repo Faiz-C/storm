@@ -6,6 +6,7 @@ import org.storm.core.context.YAML_MAPPER
 import org.storm.core.event.EventManager
 import org.storm.core.extensions.units
 import org.storm.core.graphics.render.RenderContext
+import org.storm.core.graphics.transform.Transform
 import org.storm.core.input.ActionState
 import org.storm.core.sound.Sound
 import org.storm.core.sound.SoundManager
@@ -75,8 +76,9 @@ class AtRestTestState : SwitchableState() {
     )
 
     override val colliders: Set<Collider> = setOf(platform.collider, repellingBall, repellingBall2, repellingBall3, repellingBall4)
+    override val transforms: Set<Transform> = setOf()
 
-    override suspend fun onRegister(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
+    override fun onRegister(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
         val bgm = Context.YAML_MAPPER.readValue(this::class.java.getResourceAsStream("/sound/bgm.yml"), Sound::class.java)
         soundManager.add("bgm", bgm)
         soundManager.adjustAllVolume(0.1)
@@ -87,11 +89,11 @@ class AtRestTestState : SwitchableState() {
         repellingBall4.addForce(gravity)
     }
 
-    override suspend fun onSwapOff(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
+    override fun onSwapOff(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
         soundManager.stop("bgm")
     }
 
-    override suspend fun onSwapOn(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
+    override fun onSwapOn(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
         soundManager.play("bgm")
     }
 

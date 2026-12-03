@@ -15,7 +15,7 @@ class Collider(
     val boundaries: MutableMap<String, CollidableShape>,
     mass: Double,
     var restitution: Double = 0.7,
-    val associatedObj: Any? = null,
+    val owner: Any? = null,
     var eventOnCollision: Boolean = false
 ) : Geometric, Renderable {
 
