@@ -1,4 +1,4 @@
-package org.storm.core.graphics.transform
+package org.storm.core.transform
 
 import org.storm.core.utils.linearAngleInterpolation
 import org.storm.core.utils.linearInterpolate

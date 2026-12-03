@@ -3,8 +3,7 @@ package org.storm.engine.example
 import org.storm.core.graphics.render.Renderable
 import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.render.brush.Color
-import org.storm.core.graphics.transform.SimulationTransform
-import org.storm.core.graphics.transform.Transform
+import org.storm.core.transform.Transform
 import org.storm.physics.collision.Collider
 import org.storm.physics.math.geometry.shapes.AABB
 

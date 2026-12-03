@@ -5,7 +5,7 @@ import javafx.stage.Stage
 import kotlinx.coroutines.runBlocking
 import org.storm.core.graphics.Resolution
 import org.storm.core.graphics.render.RenderContext
-import org.storm.core.graphics.transform.Transform
+import org.storm.core.transform.Transform
 import org.storm.core.input.ActionState
 import org.storm.core.input.InputManager
 import org.storm.core.input.InputState

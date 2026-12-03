@@ -1,4 +1,4 @@
-package org.storm.core.graphics.transform
+package org.storm.core.transform
 
 data class SimulationTransform(
     val current: Data = Data(),
