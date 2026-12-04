@@ -3,6 +3,7 @@ package org.storm.core.graphics.geometry.shape
 import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.geometry.Geometric
 import org.storm.core.graphics.geometry.Point
+import org.storm.core.graphics.render.Renderable
 
 /**
  * Represents a polygon with N vertices in 2D space. Vertices are supplied in clockwise order such that edges would be
@@ -10,7 +11,7 @@ import org.storm.core.graphics.geometry.Point
  */
 open class Polygon(
     vararg vertices: Point
-): Geometric {
+): Geometric, Renderable {
 
     // Order and uniqueness matters for vertices
     val vertices: List<Point> = run {

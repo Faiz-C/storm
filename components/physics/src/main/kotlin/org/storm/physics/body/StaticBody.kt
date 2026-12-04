@@ -1,3 +1,6 @@
 package org.storm.physics.body
 
-object StaticBody: PhysicsBody
+/**
+ * A [StaticBody] is a [PhysicsBody] which cannot be moved, neither by code nor by physics.
+ */
+data object StaticBody: PhysicsBody

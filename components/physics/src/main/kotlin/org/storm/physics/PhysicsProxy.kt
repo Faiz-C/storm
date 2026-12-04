@@ -1,0 +1,15 @@
+package org.storm.physics
+
+import org.storm.core.transform.Transform
+import org.storm.physics.body.PhysicsBody
+import org.storm.physics.body.StaticBody
+import org.storm.physics.collision.Collider
+
+/**
+ * Encapsulates all data that is needed by the [PhysicsEngine] to process physics for a game object.
+ */
+data class PhysicsProxy(
+    val transform: Transform,
+    val physicsBody: PhysicsBody = StaticBody,
+    val collider: Collider? = null
+)

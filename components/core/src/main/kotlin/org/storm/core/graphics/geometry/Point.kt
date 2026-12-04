@@ -2,6 +2,7 @@ package org.storm.core.graphics.geometry
 
 import org.storm.core.extensions.pixels
 import org.storm.core.graphics.render.RenderContext
+import org.storm.core.graphics.render.Renderable
 import kotlin.math.abs
 
 /**
@@ -11,7 +12,7 @@ import kotlin.math.abs
 data class Point(
     var x: Double,
     var y: Double
-) : Geometric {
+) : Geometric, Renderable {
 
     companion object {
         private const val COMPARISON_DELTA = 0.0001

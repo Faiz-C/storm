@@ -4,6 +4,7 @@ import org.storm.core.extensions.pixels
 import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.geometry.Geometric
 import org.storm.core.graphics.geometry.Point
+import org.storm.core.graphics.render.Renderable
 
 /**
  * A simple graphical implementation of an Ellipse
@@ -12,7 +13,7 @@ open class Ellipse(
     val center: Point,
     val width: Double,
     val height: Double
-): Geometric {
+): Geometric, Renderable {
 
     constructor(x: Double, y: Double, width: Double, height: Double) : this(Point(x, y), width, height)
 

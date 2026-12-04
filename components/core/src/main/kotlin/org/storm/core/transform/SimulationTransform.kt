@@ -1,9 +1,11 @@
 package org.storm.core.transform
 
+import org.storm.core.graphics.geometry.Geometric
+
 data class SimulationTransform(
     val current: Data = Data(),
     val previous: Data = Data()
-) {
+): Geometric {
 
     data class Data(
         var x: Double = 0.0,
@@ -36,17 +38,6 @@ data class SimulationTransform(
     }
 
     /**
-     * Translates the transform by [dx], [dy].
-     *
-     * @param dx the x delta to translate by
-     * @param dy the y delta to translate by
-     */
-    fun translate(dx: Double, dy: Double) {
-        this.current.x += dx
-        this.current.y += dy
-    }
-
-    /**
      * Immediately moves the transform to the given [x], [y]
      *
      * @param x the x position to move to
@@ -55,6 +46,11 @@ data class SimulationTransform(
     fun snapTo(x: Double, y: Double) {
         this.translate(x - this.current.x, y - this.current.y)
         this.save()
+    }
+
+    override fun translate(dx: Double, dy: Double) {
+        this.current.x += dx
+        this.current.y += dy
     }
 
 }

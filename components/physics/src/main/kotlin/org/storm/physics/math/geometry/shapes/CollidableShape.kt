@@ -2,13 +2,14 @@ package org.storm.physics.math.geometry.shapes
 
 import org.storm.core.graphics.geometry.Geometric
 import org.storm.core.graphics.geometry.Point
+import org.storm.core.graphics.render.Renderable
 import org.storm.physics.math.Interval
 import org.storm.physics.math.Vector
 
 /**
  * Represents a 2D shape that can collide with something via standard physics.
  */
-interface CollidableShape : Geometric {
+interface CollidableShape : Geometric, Renderable {
 
     /**
      * @return the center of the Shape if applicable

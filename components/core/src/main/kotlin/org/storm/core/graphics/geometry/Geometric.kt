@@ -1,11 +1,9 @@
 package org.storm.core.graphics.geometry
 
-import org.storm.core.graphics.render.Renderable
-
 /**
- * A Geometric object can be translated (moved) in Euclidean (2D) space and is Renderable
+ * A Geometric object can be translated (moved) in Euclidean (2D) space.
  */
-interface Geometric: Renderable {
+interface Geometric {
 
     /**
      * Translates (moves) the Geometric object by the given deltas

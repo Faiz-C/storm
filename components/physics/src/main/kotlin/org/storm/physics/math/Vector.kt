@@ -49,7 +49,7 @@ data class Vector(
     var normalized: Vector = ZERO_VECTOR
         get() {
             // Calculate the normalized form of this Vector if it's not the Zero Vector
-            if (field == ZERO_VECTOR && this !== ZERO_VECTOR) {
+            if (field == ZERO_VECTOR && this != ZERO_VECTOR) {
                 field = this.scale(1 / this.magnitude)
             }
             return field
