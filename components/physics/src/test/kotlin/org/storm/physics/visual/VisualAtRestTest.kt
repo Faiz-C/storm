@@ -13,7 +13,7 @@ import org.storm.impl.jfx.extensions.getJfxKeyEventStream
 import org.storm.impl.jfx.extensions.registerJfxKeyEvents
 import org.storm.impl.jfx.graphics.JfxWindow
 import org.storm.physics.collision.Collider
-import org.storm.physics.enums.Direction
+import org.storm.physics.math.Direction
 import org.storm.physics.math.geometry.shapes.AABB
 
 class VisualAtRestTest : Application() {
