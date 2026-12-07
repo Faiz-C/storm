@@ -53,15 +53,15 @@ object CollisionDetector {
         var dv = Vector.ZERO_VECTOR
         var mag = Double.POSITIVE_INFINITY
 
-        axes(s1, s2).forEach {
-            val projection1 = s1.project(it)
-            val projection2 = s2.project(it)
+        for (axis in axes(s1, s2)) {
+            val projection1 = s1.project(axis)
+            val projection2 = s2.project(axis)
             val overlap = projection1.getOverlap(projection2)
             if (overlap <= 0) {
                 return Vector.ZERO_VECTOR
             } else if (overlap < mag) {
                 mag = overlap
-                dv = it
+                dv = axis
             }
         }
 
@@ -74,7 +74,11 @@ object CollisionDetector {
         //
         // *NOTE* to keep things simple we always want to point our mtv towards s1
         val s1ToS2 = Vector(s1.center, s2.center)
-        return if (dv.dot(s1ToS2) > 0) dv.flip().scaleToMagnitude(mag) else dv.scaleToMagnitude(mag)
+        return if (dv.dot(s1ToS2) > 0) {
+            dv.flip().scaleToMagnitude(mag)
+        } else {
+            dv.scaleToMagnitude(mag)
+        }
     }
 
     /**
