@@ -1,7 +1,6 @@
 package org.storm.physics.events
 
 import org.storm.physics.PhysicsProxy
-import org.storm.physics.collision.Collider
 import org.storm.physics.math.geometry.shapes.CollidableShape
 
 /**

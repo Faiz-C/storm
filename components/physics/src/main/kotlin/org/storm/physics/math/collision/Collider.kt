@@ -1,4 +1,4 @@
-package org.storm.physics.collision
+package org.storm.physics.math.collision
 
 import org.storm.core.graphics.render.Renderable
 import org.storm.core.graphics.render.RenderContext

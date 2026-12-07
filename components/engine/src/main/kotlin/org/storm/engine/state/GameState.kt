@@ -8,7 +8,7 @@ import org.storm.core.input.InputTranslator
 import org.storm.core.sound.SoundManager
 import org.storm.core.update.Updatable
 import org.storm.physics.PhysicsEngine
-import org.storm.physics.collision.Collider
+import org.storm.physics.math.collision.Collider
 
 interface GameState: Updatable, Renderable, InputTranslator, ActionStateProcessor {
 

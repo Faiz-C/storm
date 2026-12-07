@@ -1,4 +1,4 @@
-package org.storm.physics.collision
+package org.storm.physics.math.collision
 
 import org.apache.commons.math3.util.FastMath
 import org.storm.physics.math.Vector
@@ -22,7 +22,6 @@ object CollisionDetector {
     /**
      * @return true if the two shapes collide, false otherwise
      */
-    @JvmStatic
     fun check(s1: CollidableShape, s2: CollidableShape): Boolean {
         return checkMtv(s1, s2) !== Vector.ZERO_VECTOR
     }
@@ -30,7 +29,6 @@ object CollisionDetector {
     /**
      * @return the Minimum Translation Vector (Zero Vector if no collision) calculated from the collision
      */
-    @JvmStatic
     fun checkMtv(s1: CollidableShape, s2: CollidableShape): Vector {
         return when {
             // If both circles, need to treat it differently

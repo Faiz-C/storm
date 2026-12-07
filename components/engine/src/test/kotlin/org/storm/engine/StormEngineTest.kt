@@ -19,7 +19,6 @@ import org.storm.impl.jfx.extensions.getJfxMouseEventStream
 import org.storm.impl.jfx.extensions.registerJfxKeyEvents
 import org.storm.impl.jfx.extensions.registerJfxMouseEvents
 import org.storm.impl.jfx.graphics.JfxWindow
-import org.storm.physics.impulse.ImpulseResolutionPhysicsEngine
 
 class StormEngineTest : Application() {
 

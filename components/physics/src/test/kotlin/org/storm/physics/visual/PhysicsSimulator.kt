@@ -7,9 +7,8 @@ import kotlinx.coroutines.javafx.JavaFx
 import kotlinx.coroutines.withContext
 import org.storm.core.event.EventManager
 import org.storm.core.extensions.scheduleOnInterval
-import org.storm.physics.impulse.ImpulseResolutionPhysicsEngine
 import org.storm.physics.PhysicsEngine
-import org.storm.physics.collision.Collider
+import org.storm.physics.math.collision.Collider
 import java.util.concurrent.Executors
 
 class PhysicsSimulator(

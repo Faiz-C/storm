@@ -1,15 +1,22 @@
 package org.storm.physics
 
+import org.storm.core.context.Context
+import org.storm.core.context.RESOLUTION_IN_UNITS
 import org.storm.core.event.EventManager
 import org.storm.core.extensions.units
 import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.render.Renderable
 import org.storm.physics.body.RigidBody
 import org.storm.physics.body.StaticBody
-import org.storm.physics.collision.Collider
 import org.storm.physics.events.CollisionEvent
 import org.storm.physics.events.getCollisionEventStream
+import org.storm.physics.math.Vector
+import org.storm.physics.math.collision.CollisionDetector
+import org.storm.physics.math.collision.CollisionResolver
+import org.storm.physics.math.collision.impulse.ImpulseCollisionResolver
+import org.storm.physics.math.collision.impulse.ImpulseResolver
 import org.storm.physics.math.geometry.shapes.CollidableShape
+import org.storm.physics.structures.QuadrantTree
 import org.storm.physics.structures.SpatialDataStructure
 
 /**
@@ -17,8 +24,13 @@ import org.storm.physics.structures.SpatialDataStructure
  * forces to Entities within the game and dealing with standard collisions. Physics using this engine are done using
  * arbitrary units in the form of doubles, they may not be 1:1 with pixels.
  */
-abstract class PhysicsEngine protected constructor(
-    protected val collisionStructure: SpatialDataStructure<PhysicsProxy>
+class PhysicsEngine(
+    private val collisionStructure: SpatialDataStructure<PhysicsProxy> = QuadrantTree(
+        0,
+        Context.RESOLUTION_IN_UNITS.width,
+        Context.RESOLUTION_IN_UNITS.height
+    ),
+    private val collisionResolver: CollisionResolver = ImpulseCollisionResolver
 ) : Renderable {
 
     companion object {
@@ -49,6 +61,9 @@ abstract class PhysicsEngine protected constructor(
         }
     }
 
+    /**
+     * Purely for debugging purposes
+     */
     override fun render(context: RenderContext, x: Double, y: Double) {
         this.collisionStructure.render(context, 0.0, 0.0,)
     }
@@ -57,11 +72,11 @@ abstract class PhysicsEngine protected constructor(
      * Records the fact that we checked collisions between these two CollidableShapes (e.g., collider boundaries).
      * This is used to ensure we don't over check collisions when processing.
      *
-     * @param b1 CollidableShape included in the check
-     * @param b2 CollidableShape included in the check
+     * @param b1 [CollidableShape] included in the check
+     * @param b2 [CollidableShape] included in the check
      * @return true if this is a newly recorded check, false if we have already seen it
      */
-    protected fun recordCollisionCheck(b1: CollidableShape, b2: CollidableShape): Boolean {
+    private fun recordCollisionCheck(b1: CollidableShape, b2: CollidableShape): Boolean {
         val pair = if (b1.hashCode() > b2.hashCode()) {
             b1 to b2
         } else {
@@ -73,12 +88,12 @@ abstract class PhysicsEngine protected constructor(
     /**
      * Creates a collision event if at least one of the two colliders has `eventOnCollision` set to true.
      *
-     * @param c1 Collider involved in collision
-     * @param c2 Collider involved in collision
-     * @param b1 CollidableShape representing the boundary of c1 that was involved in the collision
-     * @param b2 CollidableShape representing the boundary of c2 that was involved in the collision
+     * @param p1 [PhysicsProxy] involved in collision
+     * @param p2 [PhysicsProxy] involved in collision
+     * @param b1 [CollidableShape] representing the boundary of c1 that was involved in the collision
+     * @param b2 [CollidableShape] representing the boundary of c2 that was involved in the collision
      */
-    protected fun createCollisionEvent(
+    private fun createCollisionEvent(
         p1: PhysicsProxy,
         p2: PhysicsProxy,
         b1: CollidableShape,
@@ -91,12 +106,36 @@ abstract class PhysicsEngine protected constructor(
     }
 
     /**
-     * Handles collision checks for the given Collider and returns the MTV to allow for adjustments in case of collisions.
-     * If no collisions occur, a zero vector should be returned.
+     * Handles collision checks for the given [PhysicsProxy] against the rest of the loaded [PhysicsProxy] objects this
+     * simulation step. This utilizes a [CollisionResolver] to handle the actual collision checking and resolution in
+     * a single step.
      *
-     * @param collider Collider to check collisions for
+     * @param proxy [PhysicsProxy] to check and resolve collisions for
      */
-    protected abstract fun processCollisions(proxy: PhysicsProxy)
+    private fun processCollisions(proxy: PhysicsProxy) {
+        val boundaries = proxy.collider?.boundaries ?: return
+
+        for ((_, section) in boundaries) {
+            val neighbours = this.collisionStructure.getCloseNeighbours(proxy, section)
+            for ((neighbourSection, neighbour) in neighbours) {
+                // Record that we have checked these sections. If they have already been recorded then
+                // skip the logic below since it's already been done.
+                if (!recordCollisionCheck(section, neighbourSection)) continue
+
+                val collided = this.collisionResolver.resolve(proxy, section, neighbour, neighbourSection)
+
+                if (!collided) continue
+
+                // Create an event to let listeners act on the collision as needed
+                createCollisionEvent(
+                    proxy,
+                    neighbour,
+                    section,
+                    neighbourSection
+                )
+            }
+        }
+    }
 
     /**
      * Extracts all colliders from the given [proxies] and sets them in the [collisionStructure] provided. This method

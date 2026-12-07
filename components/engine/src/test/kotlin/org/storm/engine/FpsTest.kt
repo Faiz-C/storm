@@ -13,8 +13,7 @@ import org.storm.core.sound.SoundManager
 import org.storm.engine.state.GameState
 import org.storm.core.telemetry.TelemetryTracker
 import org.storm.impl.jfx.graphics.JfxWindow
-import org.storm.physics.impulse.ImpulseResolutionPhysicsEngine
-import org.storm.physics.collision.Collider
+import org.storm.physics.math.collision.Collider
 
 class FpsTest: Application() {
     override fun start(primaryStage: Stage) {

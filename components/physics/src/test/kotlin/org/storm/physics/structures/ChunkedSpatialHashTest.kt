@@ -5,7 +5,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import org.storm.physics.collision.Collider
+import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.geometry.shapes.AABB
 
 class ChunkedSpatialHashTest {

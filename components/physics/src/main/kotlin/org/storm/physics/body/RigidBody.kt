@@ -30,8 +30,6 @@ class RigidBody(val mass: Double): PhysicsBody {
     val forces: Map<Vector, Double>
         field = ConcurrentHashMap()
 
-    val isKinematic: Boolean = this.mass == Double.POSITIVE_INFINITY
-
     init {
         require(this.mass > 0) {
             "mass must be > 0"
