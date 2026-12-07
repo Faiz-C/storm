@@ -16,16 +16,16 @@ class Collider(
 ) : Geometric, Renderable {
 
     companion object {
-        private const val CORE = "core"
+        private const val SINGLE_BOUNDARY = "single-boundary"
     }
 
     constructor(
         boundary: CollidableShape,
         restitution: Double,
         eventOnCollision: Boolean = false
-    ): this(mutableMapOf(CORE to boundary), restitution, eventOnCollision)
+    ): this(mutableMapOf(SINGLE_BOUNDARY to boundary), restitution, eventOnCollision)
 
-    val boundary: CollidableShape? get() = this.boundaries[CORE]
+    val boundary: CollidableShape? get() = this.boundaries[SINGLE_BOUNDARY]
 
     init {
         require(this.restitution in 0.0..1.0) {

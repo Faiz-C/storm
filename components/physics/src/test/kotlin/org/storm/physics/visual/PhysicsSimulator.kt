@@ -7,7 +7,7 @@ import kotlinx.coroutines.javafx.JavaFx
 import kotlinx.coroutines.withContext
 import org.storm.core.event.EventManager
 import org.storm.core.extensions.scheduleOnInterval
-import org.storm.physics.ImpulseResolutionPhysicsEngine
+import org.storm.physics.impulse.ImpulseResolutionPhysicsEngine
 import org.storm.physics.PhysicsEngine
 import org.storm.physics.collision.Collider
 import java.util.concurrent.Executors
@@ -47,7 +47,7 @@ class PhysicsSimulator(
         EventManager.processEvents()
 
         while (accumulator >= fixedStepInterval) {
-            physicsEngine.update(colliders, toSeconds(elapsedFrameTime))
+            physicsEngine.simulate(colliders, toSeconds(elapsedFrameTime))
             accumulator -= fixedStepInterval
             lastUpdateTime += fixedStepInterval
         }

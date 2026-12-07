@@ -4,6 +4,8 @@ import org.storm.core.event.EventManager
 import org.storm.core.extensions.units
 import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.render.Renderable
+import org.storm.physics.body.RigidBody
+import org.storm.physics.body.StaticBody
 import org.storm.physics.collision.Collider
 import org.storm.physics.events.CollisionEvent
 import org.storm.physics.events.getCollisionEventStream
@@ -16,7 +18,7 @@ import org.storm.physics.structures.SpatialDataStructure
  * arbitrary units in the form of doubles, they may not be 1:1 with pixels.
  */
 abstract class PhysicsEngine protected constructor(
-    protected val collisionStructure: SpatialDataStructure<Collider>
+    protected val collisionStructure: SpatialDataStructure<PhysicsProxy>
 ) : Renderable {
 
     companion object {
@@ -28,20 +30,23 @@ abstract class PhysicsEngine protected constructor(
     private val collisions: MutableSet<Pair<CollidableShape, CollidableShape>> = mutableSetOf()
 
     /**
-     * Updates the physics simulation for all given colliders.
+     * Simulates physics for all [proxies] over the [elapsedTime] seconds
      *
      * This is the main entry point for the physics engine, called once per frame.
      * It prepares the collision detection system, then processes forces, collisions,
-     * and movement for each collider.
+     * and movement for each physic proxy
      *
-     * @param colliders The set of active colliders to simulate
-     * @param elapsedTime The time elapsed since the last update in seconds
+     * @param proxies The physic proxies to process physics for
+     * @param elapsedTime The time elapsed since the last simulate call in seconds
      */
-    fun update(colliders: Set<Collider>, elapsedTime: Double) {
+    fun simulate(proxies: Set<PhysicsProxy>, elapsedTime: Double) {
         if (this.paused) return
 
-        setColliders(colliders)
-        colliders.forEach { collider -> processPhysics(collider, elapsedTime) }
+        setColliders(proxies)
+
+        for (proxy in proxies) {
+            processPhysics(proxy, elapsedTime)
+        }
     }
 
     override fun render(context: RenderContext, x: Double, y: Double) {
@@ -74,15 +79,15 @@ abstract class PhysicsEngine protected constructor(
      * @param b2 CollidableShape representing the boundary of c2 that was involved in the collision
      */
     protected fun createCollisionEvent(
-        c1: Collider,
-        c2: Collider,
+        p1: PhysicsProxy,
+        p2: PhysicsProxy,
         b1: CollidableShape,
         b2: CollidableShape
     ) {
-        if (!c1.eventOnCollision && !c2.eventOnCollision) return
+        if (p1.collider == null || p2.collider == null || (!p1.collider.eventOnCollision && !p2.collider.eventOnCollision)) return
 
         EventManager.getCollisionEventStream()
-            .publish(CollisionEvent(c1, c2, b1, b2))
+            .publish(CollisionEvent(p1, p2, b1, b2))
     }
 
     /**
@@ -91,19 +96,23 @@ abstract class PhysicsEngine protected constructor(
      *
      * @param collider Collider to check collisions for
      */
-    protected abstract fun processCollisions(collider: Collider)
+    protected abstract fun processCollisions(proxy: PhysicsProxy)
 
     /**
-     * Prepares the physics engine for the next update cycle with the given colliders.
-     * @param colliders The set of active colliders to process
+     * Extracts all colliders from the given [proxies] and sets them in the [collisionStructure] provided. This method
+     * will first clear the previous collision states before setting any new colliders.
+     *
+     * @param proxies The physic proxies to process
      */
-    private fun setColliders(colliders: Set<Collider>) {
+    private fun setColliders(proxies: Set<PhysicsProxy>) {
         this.collisionStructure.clear()
         this.collisions.clear()
 
-        colliders.forEach { collider: Collider ->
-            collider.boundaries.forEach { (_, boundary) ->
-                this.collisionStructure.insert(collider, boundary)
+        for (proxy in proxies) {
+            val collider = proxy.collider ?: continue
+
+            for ((_, boundary) in collider.boundaries) {
+                this.collisionStructure.insert(proxy, boundary)
             }
         }
     }
@@ -111,21 +120,28 @@ abstract class PhysicsEngine protected constructor(
     /**
      * Processes standard Physics for a given entity based on its physics data up to this point.
      *
-     * @param collider Collider to process physics for
+     * @param proxy PhysicsProxy to process physics for
      * @param elapsedTime elapsed time (in seconds) since the physics of this entity was last processed
      */
-    private fun processPhysics(collider: Collider, elapsedTime: Double) {
-        // Apply all forces onto entity
-        collider.applyForces(elapsedTime)
+    private fun processPhysics(proxy: PhysicsProxy, elapsedTime: Double) {
+        when (val body = proxy.physicsBody) {
+            // static bodies don't participate in physics from their lens, others will still interact with them
+            StaticBody -> return
+            is RigidBody -> {
+                // Apply accumulated forces onto the proxy, this will adjust its velocity
+                body.applyForces(elapsedTime)
 
-        // If the entity has zero or extremely little velocity then consider it at rest. This means we DON'T check collision
-        val minimumRestVelocity = MINIMUM_REST_VELOCITY.units
-        if (collider.velocity.squaredMagnitude < minimumRestVelocity * minimumRestVelocity) return
+                // If the entity has zero or extremely little velocity then consider it at rest. This means we DON'T check collision
+                val minimumRestVelocity = MINIMUM_REST_VELOCITY.units
+                if (body.velocity.squaredMagnitude < minimumRestVelocity * minimumRestVelocity) return
 
-        // Check and process any collisions
-        processCollisions(collider)
+                // Check for collisions if needed
+                processCollisions(proxy)
 
-        // Translate the entity
-        collider.translateByVelocity()
+                // At this point the velocity of the rigid body should be updated and we can translate by it
+                proxy.translate(body.velocity.x, body.velocity.y)
+            }
+        }
     }
+
 }

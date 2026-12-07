@@ -234,7 +234,7 @@ class StormEngine(
             while (this.accumulator >= this.fixedTimeStepInterval) {
                 // To keep consistent physics regardless of hiccups in time taken in the loop we add the *fixed
                 // time step* value instead of the elapsed seconds.
-                this.physicsEngine.update(colliders, timeStepSeconds)
+                this.physicsEngine.simulate(colliders, timeStepSeconds)
                 this.accumulator -= this.fixedTimeStepInterval
             }
         }

@@ -1,5 +1,6 @@
 package org.storm.physics
 
+import org.storm.core.graphics.geometry.Geometric
 import org.storm.core.transform.Transform
 import org.storm.physics.body.PhysicsBody
 import org.storm.physics.body.StaticBody
@@ -12,4 +13,11 @@ data class PhysicsProxy(
     val transform: Transform,
     val physicsBody: PhysicsBody = StaticBody,
     val collider: Collider? = null
-)
+): Geometric {
+
+    override fun translate(dx: Double, dy: Double) {
+        this.transform.sim.translate(dx, dy)
+        this.collider?.translate(dx, dy)
+    }
+
+}

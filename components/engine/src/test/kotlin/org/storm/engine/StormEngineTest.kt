@@ -4,7 +4,6 @@ import javafx.application.Application
 import javafx.scene.input.KeyEvent
 import javafx.scene.input.MouseEvent
 import javafx.stage.Stage
-import kotlinx.coroutines.runBlocking
 import org.storm.core.context.Context
 import org.storm.core.context.loadMappers
 import org.storm.core.event.EventManager
@@ -20,7 +19,7 @@ import org.storm.impl.jfx.extensions.getJfxMouseEventStream
 import org.storm.impl.jfx.extensions.registerJfxKeyEvents
 import org.storm.impl.jfx.extensions.registerJfxMouseEvents
 import org.storm.impl.jfx.graphics.JfxWindow
-import org.storm.physics.ImpulseResolutionPhysicsEngine
+import org.storm.physics.impulse.ImpulseResolutionPhysicsEngine
 
 class StormEngineTest : Application() {
 

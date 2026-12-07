@@ -2,6 +2,7 @@ package org.storm.physics.body
 
 import org.storm.physics.math.Vector
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.text.set
 
 /**
  * A [RigidBody] is a [PhysicsBody] which is dynamic, but holds its internal structure when forces are applied to it.
@@ -31,6 +32,14 @@ class RigidBody(val mass: Double): PhysicsBody {
 
     val isKinematic: Boolean = this.mass == Double.POSITIVE_INFINITY
 
+    init {
+        require(this.mass > 0) {
+            "mass must be > 0"
+        }
+
+        this.inverseMass = 1.0 / this.mass
+    }
+
     /**
      * Adds the force to the rigid body for the given duration (in seconds). If the force already
      * exists then the duration is added to the existing duration. Providing no duration value
@@ -47,7 +56,7 @@ class RigidBody(val mass: Double): PhysicsBody {
     }
 
     /**
-     * Removes the force from the dynamic body if it exists.
+     * Removes the force from the rigid body if it exists.
      *
      * @param force Vector representing the force to remove
      */
@@ -55,12 +64,28 @@ class RigidBody(val mass: Double): PhysicsBody {
         this.forces.remove(force)
     }
 
-    init {
-        require(this.mass > 0) {
-            "mass must be > 0"
-        }
+    /**
+     * Applies accumulated forces to update the body's velocity.
+     *
+     * Converts each force to acceleration (F/m), applies it to velocity, and decrements
+     * the force duration. Forces with expired durations are removed.
+     *
+     * @param elapsedTime The time elapsed since the last call in seconds
+     */
+    fun applyForces(elapsedTime: Double) {
+        // Using iterator approach here to handle this in one pass
+        val iterator = this.forces.entries.iterator()
+        while (iterator.hasNext()) {
+            val (force, remainingDuration) = iterator.next()
+            val acceleration = force.scale(elapsedTime / this.mass)
+            this.velocity = this.velocity.add(acceleration)
 
-        this.inverseMass = 1.0 / this.mass
+            if (remainingDuration <= elapsedTime) {
+                iterator.remove()
+            } else {
+                this.forces[force] = remainingDuration - elapsedTime
+            }
+        }
     }
 
     override fun toString(): String {
