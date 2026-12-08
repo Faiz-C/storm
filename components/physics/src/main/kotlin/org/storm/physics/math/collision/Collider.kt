@@ -7,7 +7,7 @@ import org.storm.physics.math.geometry.shapes.CollidableShape
 
 /**
  * A [Collider] encapsulates collision data for a game object. This is utilized by the [CollisionDetector]
- * and the [org.storm.physics.PhysicsEngine] to check for collisions between objects.
+ * and the [org.storm.physics.StormPhysicsEngine] to check for collisions between objects.
  */
 class Collider(
     val boundaries: MutableMap<String, CollidableShape>,

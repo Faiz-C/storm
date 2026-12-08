@@ -7,28 +7,28 @@ import org.storm.core.transform.Transform
 import org.storm.core.input.InputTranslator
 import org.storm.core.sound.SoundManager
 import org.storm.core.update.Updatable
-import org.storm.physics.PhysicsEngine
+import org.storm.physics.PhysicsProxy
 import org.storm.physics.math.collision.Collider
 
 interface GameState: Updatable, Renderable, InputTranslator, ActionStateProcessor {
 
-    val colliders: Set<Collider>
-
     val transforms: Set<Transform>
 
-    fun onRegister(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
+    val physicsProxies: Set<PhysicsProxy>
+
+    fun onRegister(soundManager: SoundManager) {
         // Default behaviour is a noop
     }
 
-    fun onUnregister(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
+    fun onUnregister(soundManager: SoundManager) {
         // Default behaviour is a noop
     }
 
-    fun onSwapOff(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
+    fun onSwapOff(soundManager: SoundManager) {
         // Default behaviour is a noop
     }
 
-    fun onSwapOn(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
+    fun onSwapOn(soundManager: SoundManager) {
         // Default behaviour is a noop
     }
 
@@ -37,7 +37,9 @@ interface GameState: Updatable, Renderable, InputTranslator, ActionStateProcesso
     }
 
     override fun render(context: RenderContext, x: Double, y: Double) {
-        this.colliders.forEach { it.render(context, x, y,) }
+        this.physicsProxies.forEach { proxy ->
+            proxy.collider?.render(context, x, y)
+        }
     }
 
 }

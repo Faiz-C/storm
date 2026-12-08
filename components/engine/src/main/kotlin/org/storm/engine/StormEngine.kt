@@ -18,6 +18,7 @@ import org.storm.engine.events.getEngineEventStream
 import org.storm.engine.exception.StormEngineException
 import org.storm.engine.state.GameState
 import org.storm.physics.PhysicsEngine
+import org.storm.physics.StormPhysicsEngine
 
 /**
  * The StormEngine combines the multiple components of the Storm libraries to create a simple, straight forward and
@@ -25,7 +26,7 @@ import org.storm.physics.PhysicsEngine
  */
 class StormEngine(
     private val renderingEngine: RenderingEngine,
-    private val physicsEngine: PhysicsEngine,
+    private val physicsEngine: PhysicsEngine = StormPhysicsEngine(),
     private val inputManager: InputManager,
     private val soundManager: SoundManager,
     renderFps: Int = 60,
@@ -116,7 +117,7 @@ class StormEngine(
      * @param state   State to add
      */
     fun registerState(stateId: String, state: GameState) {
-        state.onRegister(this.physicsEngine, this.soundManager)
+        state.onRegister(this.soundManager)
         this.states[stateId] = state
     }
 
@@ -126,7 +127,7 @@ class StormEngine(
      * @param stateId unique id of the State to remove
      */
     fun unregisterState(stateId: String) {
-        this.states[stateId]?.onUnregister(this.physicsEngine, this.soundManager)
+        this.states[stateId]?.onUnregister(this.soundManager)
         this.states.remove(stateId)
     }
 
@@ -154,11 +155,11 @@ class StormEngine(
         // Stop the engine temporarily during the swap
         this.paused = true
 
-        this.currentState?.onSwapOff(this.physicsEngine, this.soundManager)
+        this.currentState?.onSwapOff(this.soundManager)
 
         this.currentState = newState
 
-        this.currentState!!.onSwapOn(this.physicsEngine, this.soundManager)
+        this.currentState!!.onSwapOn(this.soundManager)
 
         // Resume the engine
         this.paused = false
@@ -202,8 +203,8 @@ class StormEngine(
         // Capture the current state of the game here so the next steps of the game loop doesn't
         // get disrupted by potential changes to the current state
         val frameState = this.currentState!!
-        val transforms = frameState.transforms
-        val colliders = frameState.colliders
+        val transforms = frameState.transforms + frameState.physicsProxies.map { it.transform }
+        val colliders = frameState.physicsProxies
 
         // Capture current states of all available transforms
         for (transform in transforms) {

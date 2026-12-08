@@ -7,7 +7,7 @@ import org.storm.physics.body.StaticBody
 import org.storm.physics.math.collision.Collider
 
 /**
- * Encapsulates all data that is needed by the [PhysicsEngine] to process physics for a game object.
+ * Encapsulates all data that is needed by the [StormPhysicsEngine] to process physics for a game object.
  */
 data class PhysicsProxy(
     val transform: Transform,

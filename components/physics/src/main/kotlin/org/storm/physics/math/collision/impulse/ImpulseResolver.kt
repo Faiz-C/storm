@@ -20,15 +20,22 @@ object ImpulseResolver {
     // as a Kinematic body but always has 0 velocity.
     private val STATIC_RIGID_BODY = RigidBody.kinematic()
 
+    /**
+     * Resolves the collision of two [PhysicsProxy] objects with [org.storm.physics.math.collision.Collider]s using
+     * standard impulse resolution. This method will modify data on the [PhysicsProxy] such as velocity and positional
+     * data.
+     *
+     * @param p1 [PhysicsProxy] to resolve
+     * @param p2 [PhysicsProxy] to resolve
+     * @param mtv Minimum Translation Vector that was calculated when the collision occurred
+     */
     fun resolve(
         p1: PhysicsProxy,
         p2: PhysicsProxy,
         mtv: Vector
     ) {
-        if (p1.collider == null || p2.collider == null) return
-
-        val p1Body = if (p1.physicsBody is StaticBody) STATIC_RIGID_BODY else p1.physicsBody
-        val p2Body = if (p2.physicsBody is StaticBody) STATIC_RIGID_BODY else p2.physicsBody
+        val p1Body = if (p1.physicsBody is StaticBody) this.STATIC_RIGID_BODY else p1.physicsBody
+        val p2Body = if (p2.physicsBody is StaticBody) this.STATIC_RIGID_BODY else p2.physicsBody
 
         when {
             p1Body is RigidBody && p2Body is RigidBody -> {
@@ -43,15 +50,25 @@ object ImpulseResolver {
         }
     }
 
+    /**
+     * Calculates and applies impulse resolution for rigid bodies. Both [p1] and [p2] must use [RigidBody] objects and
+     * have [org.storm.physics.math.collision.Collider] objects, otherwise this method cannot perform any calculation.
+     *
+     * Mutates the velocity and positions of [p1] and [p2].
+     *
+     * @param p1 [PhysicsProxy] to resolve
+     * @param p2 [PhysicsProxy] to resolve
+     * @param mtv Minimum Translation Vector that was calculated when the collision occurred
+     */
     internal fun resolveRigids(
         p1: PhysicsProxy,
         p2: PhysicsProxy,
         mtv: Vector
     ) {
-        val b1 = p1.physicsBody as RigidBody
-        val b2 = p2.physicsBody as RigidBody
-        val c1 = p1.collider!!
-        val c2 = p2.collider!!
+        val b1 = p1.physicsBody as? RigidBody ?: return
+        val b2 = p2.physicsBody as? RigidBody ?: return
+        val c1 = p1.collider ?: return
+        val c2 = p2.collider ?: return
 
         val collisionNormal = mtv.normalized
         val relativeVelocity = b1.velocity.subtract(b2.velocity)
@@ -77,12 +94,12 @@ object ImpulseResolver {
         val p2CorrectionVector = collisionNormal.scale(-correction * b2.inverseMass)
 
         // Apply impulse vectors respectively. In the case of Kinematic or Static bodies these values
-        // calculate to no changes
+        // result in no changes
         b1.velocity = b1.velocity.add(impulseVector.scale(b1.inverseMass))
         b2.velocity = b2.velocity.subtract(impulseVector.scale(b2.inverseMass))
 
         // Shift each proxy by the minimum amount needed to separate them. In the case of Kinematic or Static
-        // bodies these values would calculate to no changes.
+        // bodies these values would result in no changes.
         p1.translate(p1CorrectionVector.x, p1CorrectionVector.y)
         p2.translate(p2CorrectionVector.x, p2CorrectionVector.y)
     }

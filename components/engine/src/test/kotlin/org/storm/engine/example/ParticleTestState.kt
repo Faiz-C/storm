@@ -13,7 +13,6 @@ import org.storm.engine.Controls
 import org.storm.engine.events.EngineEvent
 import org.storm.engine.events.getEngineEventStream
 import org.storm.core.telemetry.TelemetryTracker
-import org.storm.physics.PhysicsEngine
 import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.Direction
 import org.storm.physics.math.geometry.shapes.AABB
@@ -86,7 +85,7 @@ class ParticleTestState : SwitchableState() {
         colliders
     }
 
-    override suspend fun onRegister(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
+    override suspend fun onRegister(soundManager: SoundManager) {
         colliders.forEach {
             it.addForce(Direction.random().vector.scale(2.0.units), 0.1)
         }

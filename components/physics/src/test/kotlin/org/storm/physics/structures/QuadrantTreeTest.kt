@@ -29,7 +29,7 @@ class QuadrantTreeTest {
     fun testInsert_single() {
         val quadrantTree = QuadrantTree<Collider>(0, 100.0, 100.0)
         val s: CollidableShape = Triangle(Point(5.0, 5.0), Point(15.0, 15.0), Point(7.0, 77.0))
-        val c = Collider(s, 3.0, 0.3)
+        val c = Collider(s, 0.3)
         quadrantTree.insert(c, c.boundary!!)
 
         assertEquals(1, quadrantTree.content.size)
@@ -49,7 +49,7 @@ class QuadrantTreeTest {
                 (rand.nextInt(maxSize) + 1).toDouble(),
                 (rand.nextInt(maxSize) + 1).toDouble()
             )
-            Collider(s, 3.0, 0.3)
+            Collider(s, 0.3)
         }.toSet()
 
         var elapsed = System.nanoTime() - start
@@ -83,7 +83,7 @@ class QuadrantTreeTest {
                 (rand.nextInt(25) + 1).toDouble(),
                 (rand.nextInt(25) + 1).toDouble()
             )
-            val c = Collider(s, 3.0, 0.3)
+            val c = Collider(s, 0.3)
             quadrantTree.insert(c, c.boundary!!)
         }
         assertTrue(quadrantTree.leaf)
@@ -101,7 +101,7 @@ class QuadrantTreeTest {
                 (rand.nextInt(25) + 1).toDouble(),
                 (rand.nextInt(25) + 1).toDouble()
             )
-            val c = Collider(s, 3.0, 0.3)
+            val c = Collider(s, 0.3)
             quadrantTree.insert(c, c.boundary!!)
             last = c
         }
@@ -126,7 +126,7 @@ class QuadrantTreeTest {
                 (rand.nextInt(maxSize) + 1).toDouble(),
                 (rand.nextInt(maxSize) + 1).toDouble()
             )
-            val c = Collider(s, 3.0, 0.3)
+            val c = Collider(s, 0.3)
             quadrantTree.insert(c, c.boundary!!)
         }
 
@@ -138,11 +138,11 @@ class QuadrantTreeTest {
     @Test
     fun testGetCloseNeighboursAsLeaf() {
         val quadrantTree = QuadrantTree<Collider>(0, 100.0, 100.0)
-        val e1 = Collider(AABB(20.0, 20.0, 30.0, 30.0), 3.0, 0.3)
-        val e2 = Collider(AABB(60.0, 65.0, 30.0, 30.0), 3.0, 0.3)
-        val e3 = Collider(Circle(45.0, 34.0, 30.0), 3.0, 0.3)
-        val e4 = Collider(Circle(15.0, 7.0, 5.0), 3.0, 0.3)
-        val e5 = Collider(Circle(50.0, 20.0, 10.0), 3.0, 0.3)
+        val e1 = Collider(AABB(20.0, 20.0, 30.0, 30.0), 0.3)
+        val e2 = Collider(AABB(60.0, 65.0, 30.0, 30.0), 0.3)
+        val e3 = Collider(Circle(45.0, 34.0, 30.0), 0.3)
+        val e4 = Collider(Circle(15.0, 7.0, 5.0), 0.3)
+        val e5 = Collider(Circle(50.0, 20.0, 10.0), 0.3)
 
         setOf(e1, e2, e3, e4, e5).forEach {
             assertTrue(quadrantTree.insert(it, it.boundary!!))
@@ -157,15 +157,15 @@ class QuadrantTreeTest {
     @Test
     fun testGetCloseNeighboursNonLeaf() {
         val quadrantTree = QuadrantTree<Collider>(0, 100.0, 100.0)
-        val e1 = Collider(AABB(20.0, 20.0, 30.0, 30.0), 3.0, 0.3)
-        val e2 = Collider(AABB(60.0, 65.0, 30.0, 30.0), 3.0, 0.3)
-        val e3 = Collider(Circle(45.0, 34.0, 30.0), 3.0, 0.3)
-        val e4 = Collider(Circle(15.0, 7.0, 5.0), 3.0, 0.3)
-        val e5 = Collider(Circle(50.0, 20.0, 10.0), 3.0, 0.3)
-        val e6 = Collider(Circle(40.0, 30.0, 3.0), 3.0, 0.3)
-        val e7 = Collider(Circle(55.0, 38.0, 8.0), 3.0, 0.3)
-        val e8 = Collider(Circle(35.0, 43.0, 2.0), 3.0, 0.3)
-        val e9 = Collider(Circle(82.0, 32.0, 5.0), 3.0, 0.3)
+        val e1 = Collider(AABB(20.0, 20.0, 30.0, 30.0), 0.3)
+        val e2 = Collider(AABB(60.0, 65.0, 30.0, 30.0), 0.3)
+        val e3 = Collider(Circle(45.0, 34.0, 30.0), 0.3)
+        val e4 = Collider(Circle(15.0, 7.0, 5.0), 0.3)
+        val e5 = Collider(Circle(50.0, 20.0, 10.0), 0.3)
+        val e6 = Collider(Circle(40.0, 30.0, 3.0), 0.3)
+        val e7 = Collider(Circle(55.0, 38.0, 8.0), 0.3)
+        val e8 = Collider(Circle(35.0, 43.0, 2.0), 0.3)
+        val e9 = Collider(Circle(82.0, 32.0, 5.0), 0.3)
 
         setOf(e1, e2, e3, e4, e5, e6, e7, e8, e9).forEach {
             assertTrue(quadrantTree.insert(it, it.boundary!!))

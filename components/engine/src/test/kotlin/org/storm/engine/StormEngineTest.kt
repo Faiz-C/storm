@@ -19,6 +19,7 @@ import org.storm.impl.jfx.extensions.getJfxMouseEventStream
 import org.storm.impl.jfx.extensions.registerJfxKeyEvents
 import org.storm.impl.jfx.extensions.registerJfxMouseEvents
 import org.storm.impl.jfx.graphics.JfxWindow
+import org.storm.physics.StormPhysicsEngine
 
 class StormEngineTest : Application() {
 
@@ -27,7 +28,6 @@ class StormEngineTest : Application() {
         val inputManager = InputManager(maxInputDeadTimeMillis = 500.0)
         val stormEngine = StormEngine(
             renderingEngine = window.renderingEngine,
-            physicsEngine = ImpulseResolutionPhysicsEngine(),
             renderFps = 144,
             logicFps = 60,
             inputManager = inputManager,

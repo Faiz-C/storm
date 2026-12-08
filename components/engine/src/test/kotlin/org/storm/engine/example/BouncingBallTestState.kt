@@ -13,7 +13,6 @@ import org.storm.engine.Controls
 import org.storm.engine.events.EngineEvent
 import org.storm.engine.events.getEngineEventStream
 import org.storm.core.telemetry.TelemetryTracker
-import org.storm.physics.PhysicsEngine
 import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.Direction
 import org.storm.physics.math.geometry.shapes.Circle
@@ -59,7 +58,7 @@ class BouncingBallTestState : SwitchableState() {
         1.0
     )).toSet()
 
-    override suspend fun onRegister(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
+    override suspend fun onRegister(soundManager: SoundManager) {
         val bgm = Context.YAML_MAPPER.readValue(this::class.java.getResourceAsStream("/sound/bgm.yml"), Sound::class.java)
         soundManager.add("bgm", bgm)
         soundManager.adjustAllVolume(0.1)
@@ -67,11 +66,11 @@ class BouncingBallTestState : SwitchableState() {
         colliders.last().addForce(Direction.SOUTH_EAST.vector.scale(100.0.units), 0.1)
     }
 
-    override suspend fun onSwapOn(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
+    override suspend fun onSwapOn(soundManager: SoundManager) {
         soundManager.play("bgm")
     }
 
-    override suspend fun onSwapOff(physicsEngine: PhysicsEngine, soundManager: SoundManager) {
+    override suspend fun onSwapOff(soundManager: SoundManager) {
         soundManager.pause("bgm")
     }
 

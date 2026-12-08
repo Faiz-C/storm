@@ -2,6 +2,7 @@ package org.storm.core.graphics.geometry
 
 import org.storm.core.extensions.pixels
 import org.storm.core.graphics.render.RenderContext
+import org.storm.core.graphics.render.Renderable
 
 /**
  * Represents a finite line segment in 2D space.
@@ -9,7 +10,7 @@ import org.storm.core.graphics.render.RenderContext
 open class Line(
     start: Point,
     end: Point
-): Geometric {
+): Geometric, Renderable {
 
     val start = start.copy()
     val end = end.copy()

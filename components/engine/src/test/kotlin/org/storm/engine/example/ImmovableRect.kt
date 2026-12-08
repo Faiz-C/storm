@@ -4,6 +4,8 @@ import org.storm.core.graphics.render.Renderable
 import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.render.brush.Color
 import org.storm.core.transform.Transform
+import org.storm.engine.physicsProxyAABB
+import org.storm.physics.PhysicsProxy
 import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.geometry.shapes.AABB
 
@@ -13,18 +15,12 @@ class ImmovableRect(
     width: Double,
     height: Double
 ): Renderable {
-    val collider = Collider(AABB(x, y, width, height), Double.POSITIVE_INFINITY, 1.0)
 
-    val transform = Transform {
-        this.x = x
-        this.y = y
-        this.width = width
-        this.height = height
-    }
+    val proxy: PhysicsProxy = physicsProxyAABB(x, y, width, height, Double.POSITIVE_INFINITY, 1.0)
 
     override fun render(context: RenderContext, x: Double, y: Double) {
         context.withSettings(context.settings.copy(color = Color(255.0, 0.0, 0.0, 1.0))) {
-            collider.render(context, x, y)
+            proxy.collider?.render(context, x, y)
         }
     }
 

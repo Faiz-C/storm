@@ -7,13 +7,13 @@ import kotlinx.coroutines.javafx.JavaFx
 import kotlinx.coroutines.withContext
 import org.storm.core.event.EventManager
 import org.storm.core.extensions.scheduleOnInterval
-import org.storm.physics.PhysicsEngine
-import org.storm.physics.math.collision.Collider
+import org.storm.physics.PhysicsProxy
+import org.storm.physics.StormPhysicsEngine
 import java.util.concurrent.Executors
 
 class PhysicsSimulator(
     private val targetFps: Double,
-    private val colliders: Set<Collider>,
+    private val proxies: Set<PhysicsProxy>,
     private val renderHandler: suspend () -> Unit
 ) {
 
@@ -27,7 +27,7 @@ class PhysicsSimulator(
         Thread(it).apply { isDaemon = true }
     }.asCoroutineDispatcher())
 
-    val physicsEngine: PhysicsEngine = ImpulseResolutionPhysicsEngine()
+    val physicsEngine: StormPhysicsEngine = StormPhysicsEngine()
 
     private var lastUpdateTime: Double = System.nanoTime().toDouble()
     private val fixedStepInterval: Double = 1000000000.0 / this.targetFps
@@ -46,7 +46,7 @@ class PhysicsSimulator(
         EventManager.processEvents()
 
         while (accumulator >= fixedStepInterval) {
-            physicsEngine.simulate(colliders, toSeconds(elapsedFrameTime))
+            physicsEngine.simulate(proxies, toSeconds(elapsedFrameTime))
             accumulator -= fixedStepInterval
             lastUpdateTime += fixedStepInterval
         }

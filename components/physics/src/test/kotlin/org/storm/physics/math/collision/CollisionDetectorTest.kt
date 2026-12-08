@@ -1,4 +1,4 @@
-package org.storm.physics.collision
+package org.storm.physics.math.collision
 
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test

@@ -13,6 +13,8 @@ import org.storm.core.sound.SoundManager
 import org.storm.engine.state.GameState
 import org.storm.core.telemetry.TelemetryTracker
 import org.storm.impl.jfx.graphics.JfxWindow
+import org.storm.physics.PhysicsProxy
+import org.storm.physics.StormPhysicsEngine
 import org.storm.physics.math.collision.Collider
 
 class FpsTest: Application() {
@@ -20,7 +22,6 @@ class FpsTest: Application() {
         val window = JfxWindow(Resolution.HD)
         val stormEngine = StormEngine(
             renderingEngine = window.renderingEngine,
-            physicsEngine = ImpulseResolutionPhysicsEngine(),
             renderFps = 180,
             logicFps = 60,
             inputManager = InputManager(),
@@ -28,9 +29,10 @@ class FpsTest: Application() {
         )
 
         val state = object: GameState {
-            override val colliders: Set<Collider> = setOf()
 
             override val transforms: Set<Transform> = setOf()
+
+            override val physicsProxies: Set<PhysicsProxy> = setOf()
 
             override fun getActionState(inputState: InputState): ActionState {
                 return ActionState(emptyMap())
