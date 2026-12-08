@@ -9,6 +9,11 @@ class Transform(
     val render: RenderTransform = RenderTransform()
 ) {
 
+    constructor(x: Double, y: Double): this() {
+        this.sim.current.x = x
+        this.sim.current.y = y
+    }
+
     constructor(builder: SimulationTransform.Data.() -> Unit) : this() {
         this.sim.current.builder()
     }
