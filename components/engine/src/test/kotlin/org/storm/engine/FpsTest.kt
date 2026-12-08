@@ -32,7 +32,7 @@ class FpsTest: Application() {
 
             override val transforms: Set<Transform> = setOf()
 
-            override val physicsProxies: Set<PhysicsProxy> = setOf()
+            override val proxies: Set<PhysicsProxy> = setOf()
 
             override fun getActionState(inputState: InputState): ActionState {
                 return ActionState(emptyMap())

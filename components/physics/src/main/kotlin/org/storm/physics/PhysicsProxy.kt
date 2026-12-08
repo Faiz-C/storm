@@ -12,7 +12,8 @@ import org.storm.physics.math.collision.Collider
 data class PhysicsProxy(
     val transform: Transform,
     val physicsBody: PhysicsBody = StaticBody,
-    val collider: Collider? = null
+    val collider: Collider? = null,
+    val owner: Any? = null
 ): Geometric {
 
     override fun translate(dx: Double, dy: Double) {

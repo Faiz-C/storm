@@ -12,6 +12,9 @@ import org.storm.engine.Controls
 import org.storm.engine.events.EngineEvent
 import org.storm.engine.events.getEngineEventStream
 import org.storm.core.telemetry.TelemetryTracker
+import org.storm.core.transform.Transform
+import org.storm.physics.PhysicsProxy
+import org.storm.physics.body.RigidBody
 import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.Vector
 import org.storm.physics.math.geometry.shapes.Circle
@@ -19,14 +22,18 @@ import org.storm.physics.math.geometry.shapes.Circle
 class CircleCornerTestState : SwitchableState() {
 
     private data class Player(var speed: Double) {
-        val collider = Collider(
-            Circle(
-                25.0.units,
-                200.0.units,
-                10.0.units
+
+        val proxy: PhysicsProxy = PhysicsProxy(
+            Transform(25.0.units, 200.0.units),
+            RigidBody(100.0.units),
+            Collider(
+                Circle(
+                    25.0.units,
+                    200.0.units,
+                    10.0.units
+                ),
+                0.1
             ),
-            100.0.units,
-            0.1,
             this
         )
     }
@@ -46,22 +53,20 @@ class CircleCornerTestState : SwitchableState() {
         Controls.D to Vector.UNIT_EAST,
     )
 
-    override val colliders: Set<Collider> = setOf(
-        rect.collider,
-        player.collider
-    )
+    override val proxies: Set<PhysicsProxy> = setOf(rect.proxy, player.proxy)
+    override val transforms: Set<Transform> = setOf()
 
-    override suspend fun onRegister(soundManager: SoundManager) {
+    override fun onRegister(soundManager: SoundManager) {
         val bgm = Context.YAML_MAPPER.readValue(this::class.java.getResourceAsStream("/sound/bgm.yml"), Sound::class.java)
         soundManager.add("bgm", bgm)
         soundManager.adjustAllVolume(0.1)
     }
 
-    override suspend fun onSwapOff(soundManager: SoundManager) {
+    override fun onSwapOff(soundManager: SoundManager) {
         soundManager.stop("bgm")
     }
 
-    override suspend fun onSwapOn(soundManager: SoundManager) {
+    override fun onSwapOn(soundManager: SoundManager) {
         soundManager.play("bgm")
         EventManager.getEngineEventStream().publish(EngineEvent.TogglePhysics())
     }
@@ -74,18 +79,17 @@ class CircleCornerTestState : SwitchableState() {
         }
 
         // TODO: this is kinda jank, should update eventually
-        this.player.collider.velocity = Vector.ZERO_VECTOR
-        this.movementVectors.map { (action, vector) ->
+        (this.player.proxy.physicsBody as RigidBody).velocity = Vector.ZERO_VECTOR
+        this.movementVectors.forEach { (action, vector) ->
             if (actionState.isActionHeld(action, 1)) {
-                this.player.collider.velocity += vector.scale(this.player.speed)
+                (this.player.proxy.physicsBody as RigidBody).velocity += vector.scale(this.player.speed)
             }
         }
     }
 
     override fun render(context: RenderContext, x: Double, y: Double) {
-        rect.render(context, x, y,)
-        player.collider.render(context, x, y,)
-
+        this.rect.render(context, x, y,)
+        this.player.proxy.collider?.render(context, x, y)
         TelemetryTracker.render(context, x, y,)
     }
 

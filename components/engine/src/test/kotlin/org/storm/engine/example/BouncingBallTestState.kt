@@ -13,6 +13,9 @@ import org.storm.engine.Controls
 import org.storm.engine.events.EngineEvent
 import org.storm.engine.events.getEngineEventStream
 import org.storm.core.telemetry.TelemetryTracker
+import org.storm.core.transform.Transform
+import org.storm.physics.PhysicsProxy
+import org.storm.physics.body.RigidBody
 import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.Direction
 import org.storm.physics.math.geometry.shapes.Circle
@@ -48,29 +51,36 @@ class BouncingBallTestState : SwitchableState() {
         )
     )
 
-    override val colliders: Set<Collider> = rects.map { it.collider }.plus(Collider(
-        Circle(
-            25.0.units,
-            200.0.units,
-            15.0.units
-        ),
-        100.0.units,
-        1.0
-    )).toSet()
+    override val transforms: Set<Transform> = setOf()
 
-    override suspend fun onRegister(soundManager: SoundManager) {
+    override val proxies: Set<PhysicsProxy> = rects.map { it.proxy }.plus(
+        PhysicsProxy(
+            Transform(25.0.units, 200.0.units),
+            RigidBody(100.0.units),
+            Collider(
+                Circle(
+                    25.0.units,
+                    200.0.units,
+                    15.0.units
+                ),
+                1.0
+            )
+        )
+    ).toSet()
+
+    override fun onRegister(soundManager: SoundManager) {
         val bgm = Context.YAML_MAPPER.readValue(this::class.java.getResourceAsStream("/sound/bgm.yml"), Sound::class.java)
         soundManager.add("bgm", bgm)
         soundManager.adjustAllVolume(0.1)
 
-        colliders.last().addForce(Direction.SOUTH_EAST.vector.scale(100.0.units), 0.1)
+        (this.proxies.last().physicsBody as RigidBody).addForce(Direction.SOUTH_EAST.vector.scale(100.0.units), 0.1)
     }
 
-    override suspend fun onSwapOn(soundManager: SoundManager) {
+    override fun onSwapOn(soundManager: SoundManager) {
         soundManager.play("bgm")
     }
 
-    override suspend fun onSwapOff(soundManager: SoundManager) {
+    override fun onSwapOff(soundManager: SoundManager) {
         soundManager.pause("bgm")
     }
 
@@ -83,11 +93,10 @@ class BouncingBallTestState : SwitchableState() {
 
     override fun render(context: RenderContext, x: Double, y: Double) {
         rects.forEach {
-            it.render(context, x, y,)
+            it.render(context, x, y)
         }
 
-        colliders.last().render(context, x, y,)
-
-        TelemetryTracker.render(context, x, y,)
+        this.proxies.last().collider?.render(context, x, y)
+        TelemetryTracker.render(context, x, y)
     }
 }

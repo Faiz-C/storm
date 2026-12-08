@@ -37,7 +37,7 @@ class AtRestTestState : SwitchableState() {
     private val repellingRect3: PhysicsProxy = physicsProxyAABB(300.0, 100.0, 20.0, 20.0, 100.0, 0.2)
     private val repellingBall: PhysicsProxy = physicsProxyCircle(150.0, 50.0, 20.0, 100.0, 0.5)
 
-    override val physicsProxies: Set<PhysicsProxy> = setOf(platform.proxy, repellingRect, repellingRect2, repellingRect3, repellingBall)
+    override val proxies: Set<PhysicsProxy> = setOf(platform.proxy, repellingRect, repellingRect2, repellingRect3, repellingBall)
 
     override val transforms: Set<Transform> = setOf()
 
@@ -69,7 +69,7 @@ class AtRestTestState : SwitchableState() {
 
     override fun render(context: RenderContext, x: Double, y: Double) {
         platform.render(context, x, y,)
-        physicsProxies.drop(1).forEach {
+        proxies.drop(1).forEach {
             it.collider?.render(context, x, y,)
         }
         TelemetryTracker.render(context, x, y,)

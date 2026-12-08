@@ -203,8 +203,8 @@ class StormEngine(
         // Capture the current state of the game here so the next steps of the game loop doesn't
         // get disrupted by potential changes to the current state
         val frameState = this.currentState!!
-        val transforms = frameState.transforms + frameState.physicsProxies.map { it.transform }
-        val colliders = frameState.physicsProxies
+        val transforms = frameState.transforms + frameState.proxies.map { it.transform }
+        val colliders = frameState.proxies
 
         // Capture current states of all available transforms
         for (transform in transforms) {
