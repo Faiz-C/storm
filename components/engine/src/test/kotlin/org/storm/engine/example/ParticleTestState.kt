@@ -13,6 +13,11 @@ import org.storm.engine.Controls
 import org.storm.engine.events.EngineEvent
 import org.storm.engine.events.getEngineEventStream
 import org.storm.core.telemetry.TelemetryTracker
+import org.storm.core.transform.Transform
+import org.storm.engine.physicsProxyCircle
+import org.storm.physics.PhysicsProxy
+import org.storm.physics.body.RigidBody
+import org.storm.physics.body.StaticBody
 import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.Direction
 import org.storm.physics.math.geometry.shapes.AABB
@@ -23,37 +28,42 @@ class ParticleTestState : SwitchableState() {
 
     private val resolution = Context.RESOLUTION_IN_UNITS
 
-    override val colliders: Set<Collider> = run {
-        val colliders = mutableSetOf(
-            Collider(
-                mutableMapOf(
-                    "platformTop" to AABB(
-                        0.0,
-                        0.0,
-                        resolution.width,
-                        5.0.units
+    override val transforms: Set<Transform> = emptySet()
+
+    override val proxies: Set<PhysicsProxy> = run {
+        val proxies = mutableSetOf(
+            PhysicsProxy(
+                Transform(),
+                StaticBody,
+                Collider(
+                    mutableMapOf(
+                        "platformTop" to AABB(
+                            0.0,
+                            0.0,
+                            resolution.width,
+                            5.0.units
+                        ),
+                        "platformLeft" to AABB(
+                            0.0,
+                            0.0,
+                            5.0.units,
+                            resolution.height
+                        ),
+                        "platformRight" to AABB(
+                            resolution.width - 5.units,
+                            0.0,
+                            5.0.units,
+                            resolution.height
+                        ),
+                        "platformBottom" to AABB(
+                            0.0,
+                            resolution.height - 5.units,
+                            resolution.width,
+                            5.0.units
+                        )
                     ),
-                    "platformLeft" to AABB(
-                        0.0,
-                        0.0,
-                        5.0.units,
-                        resolution.height
-                    ),
-                    "platformRight" to AABB(
-                        resolution.width - 5.units,
-                        0.0,
-                        5.0.units,
-                        resolution.height
-                    ),
-                    "platformBottom" to AABB(
-                        0.0,
-                        resolution.height - 5.units,
-                        resolution.width,
-                        5.0.units
-                    )
-                ),
-                Double.POSITIVE_INFINITY,
-                1.0
+                    1.0
+                )
             )
         )
 
@@ -61,33 +71,27 @@ class ParticleTestState : SwitchableState() {
 
         for (i in 0..400) {
             var topLeft = Point(
-                ThreadLocalRandom.current().nextInt(5, (Context.RESOLUTION.width - 5).toInt()).units,
-                ThreadLocalRandom.current().nextInt(5, (Context.RESOLUTION.height - 5).toInt()).units
+                ThreadLocalRandom.current().nextInt(5, (Context.RESOLUTION.width - 5).toInt()).toDouble(),
+                ThreadLocalRandom.current().nextInt(5, (Context.RESOLUTION.height - 5).toInt()).toDouble()
             )
 
             while (usedPoints.contains(topLeft)) {
                 topLeft = Point(
-                    ThreadLocalRandom.current().nextInt(5, (Context.RESOLUTION.width - 5).toInt()).units,
-                    ThreadLocalRandom.current().nextInt(5, (Context.RESOLUTION.height - 5).toInt()).units
+                    ThreadLocalRandom.current().nextInt(5, (Context.RESOLUTION.width - 5).toInt()).toDouble(),
+                    ThreadLocalRandom.current().nextInt(5, (Context.RESOLUTION.height - 5).toInt()).toDouble()
                 )
             }
 
             usedPoints.add(topLeft)
-
-            val c = Collider(
-                Circle(topLeft.x, topLeft.y, 2.0.units),
-                5.0.units
-            )
-
-            colliders.add(c)
+            proxies.add(physicsProxyCircle(topLeft.x, topLeft.y, 2.0, 5.0))
         }
 
-        colliders
+        proxies
     }
 
-    override suspend fun onRegister(soundManager: SoundManager) {
-        colliders.forEach {
-            it.addForce(Direction.random().vector.scale(2.0.units), 0.1)
+    override fun onRegister(soundManager: SoundManager) {
+        proxies.forEach {
+            (it.physicsBody as? RigidBody)?.addForce(Direction.random().vector.scale(2.0.units), 0.1)
         }
     }
 
