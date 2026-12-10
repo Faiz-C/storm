@@ -74,8 +74,8 @@ object ImpulseResolver {
         val relativeVelocity = b1.velocity.subtract(b2.velocity)
         val contactVelocity = relativeVelocity.dot(collisionNormal)
 
-        // Ignore if the velocities are moving away
-        if (contactVelocity > 0) return
+        // Ignore if the velocities are moving away (> 0), or they are resting/sliding next to each other (== 0).
+        if (contactVelocity >= 0) return
 
         // Ignore if we are dealing with two Kinematic or Static/Kinematic
         val inverseMassSum = b1.inverseMass + b2.inverseMass

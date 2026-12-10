@@ -71,7 +71,10 @@ open class Polygon(
      */
     override fun project(axis: Vector): Interval {
         var min = Double.POSITIVE_INFINITY
-        var max = 0.0
+
+        // Normally 0.0 is fine because 2D computer graphics use positive axes for the visible screen. However,
+        // this helps covers all cases including negative positioning.
+        var max = Double.NEGATIVE_INFINITY
 
         this.vertices.forEach {
             val d = axis.dot(it.toVector())
