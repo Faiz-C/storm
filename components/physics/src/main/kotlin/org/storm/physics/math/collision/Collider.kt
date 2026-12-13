@@ -6,7 +6,7 @@ import org.storm.core.graphics.geometry.Geometric
 import org.storm.physics.math.geometry.shapes.CollidableShape
 
 /**
- * A [Collider] encapsulates collision data for a game object. This is utilized by the [CollisionDetector]
+ * A [Collider] encapsulates collision data for a game object. This is utilized by the [org.storm.physics.math.collision.detectors.SeparationAxisTheoremCollisionDetector]
  * and the [org.storm.physics.StormPhysicsEngine] to check for collisions between objects.
  */
 class Collider(

@@ -1,8 +1,5 @@
 package org.storm.physics.math.geometry.shapes
 
-import org.apache.commons.math3.util.FastMath
-import org.apache.commons.math3.util.FastMath.max
-import org.apache.commons.math3.util.FastMath.min
 import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.geometry.Point
 import org.storm.core.graphics.geometry.shape.Polygon
@@ -11,6 +8,9 @@ import org.storm.physics.math.Vector
 import org.storm.physics.math.extensions.getSquaredDistance
 import org.storm.physics.math.extensions.toVector
 import org.storm.physics.math.geometry.Line
+import kotlin.math.acos
+import kotlin.math.max
+import kotlin.math.min
 
 /**
  * An extension of a graphical Polygon with added functionalities for calculations.
@@ -130,7 +130,7 @@ open class Polygon(
     override fun toString(): String = "ConvexPolygon(vertices=${this.vertices})"
 
     /**
-     * @return calculates and returns the center of a generic ConvexPolygon
+     * @return calculates and returns the centre of a generic ConvexPolygon
      */
     private fun findCenter(): Point {
         var xNumerator = 0.0
@@ -142,7 +142,7 @@ open class Polygon(
             val (x, y) = vertex
 
 
-            // Neighboring Vertex
+            // Neighbouring Vertex
             val (nx, ny) = if (i == vertexCount - 1) vertices[0] else vertices[i + 1]
 
             // Calculate the determinant of the follow 2x2 matrix
@@ -193,7 +193,7 @@ open class Polygon(
             val v1 = Vector(p2, p1)
             val v2 = Vector(p2, p3)
 
-            val angle = FastMath.acos(v1.dot(v2) / (v1.magnitude * v2.magnitude))
+            val angle = acos(v1.dot(v2) / (v1.magnitude * v2.magnitude))
 
             if (angle > Math.PI) {
                 return false

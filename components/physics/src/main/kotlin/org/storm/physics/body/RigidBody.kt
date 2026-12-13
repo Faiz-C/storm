@@ -2,7 +2,6 @@ package org.storm.physics.body
 
 import org.storm.physics.math.Vector
 import java.util.concurrent.ConcurrentHashMap
-import kotlin.text.set
 
 /**
  * A [RigidBody] is a [PhysicsBody] which is dynamic, but holds its internal structure when forces are applied to it.
@@ -23,7 +22,7 @@ class RigidBody(val mass: Double): PhysicsBody {
 
     }
 
-    var velocity: Vector = Vector.ZERO_VECTOR
+    val velocity: Vector = Vector(0.0, 0.0)
 
     val inverseMass: Double
 
@@ -75,8 +74,8 @@ class RigidBody(val mass: Double): PhysicsBody {
         val iterator = this.forces.entries.iterator()
         while (iterator.hasNext()) {
             val (force, remainingDuration) = iterator.next()
-            val acceleration = force.scale(elapsedTime / this.mass)
-            this.velocity = this.velocity.add(acceleration)
+            val acceleration = force.copy().scale(elapsedTime / this.mass)
+            this.velocity += acceleration
 
             if (remainingDuration <= elapsedTime) {
                 iterator.remove()

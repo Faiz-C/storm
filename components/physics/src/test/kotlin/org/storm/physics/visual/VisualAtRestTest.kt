@@ -19,7 +19,6 @@ import org.storm.physics.body.StaticBody
 import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.Direction
 import org.storm.physics.math.geometry.shapes.AABB
-import org.storm.physics.math.geometry.shapes.Circle
 
 class VisualAtRestTest : Application() {
 

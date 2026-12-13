@@ -5,9 +5,7 @@ import javafx.scene.input.KeyCode
 import javafx.scene.input.KeyEvent
 import javafx.stage.Stage
 import kotlinx.coroutines.runBlocking
-import org.apache.commons.lang3.compare.ComparableUtils.le
 import org.storm.core.context.Context
-import org.storm.core.context.RESOLUTION
 import org.storm.core.context.RESOLUTION_IN_UNITS
 import org.storm.core.context.setResolution
 import org.storm.core.event.EventManager

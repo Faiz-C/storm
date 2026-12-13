@@ -1,9 +1,8 @@
-package org.storm.physics.math
+package org.storm.physics.math.geometry
 
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import org.storm.core.graphics.geometry.Point
-import org.storm.physics.math.geometry.Line
 
 class LineTest {
 

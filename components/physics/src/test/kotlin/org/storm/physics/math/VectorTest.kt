@@ -35,25 +35,53 @@ class VectorTest {
 
     @Test
     fun testNormalize() {
-        val (x, y) = Vector(4.0, 3.0).normalized
-        assertEquals(0.80, x, 0.0)
-        assertEquals(0.60, y, 0.00001)
+        val v = Vector(4.0, 3.0)
+
+        // Can generate a normal vector without modifying the original vector
+        val generatedNormal = v.normalized
+        assertEquals(0.80, generatedNormal.x, 0.0)
+        assertEquals(0.60, generatedNormal.y, 0.00001)
+        assertEquals(4.0, v.x)
+        assertEquals(3.0, v.y)
+
+        // Can also normalize the existing vector
+        v.normalize()
+        assertEquals(0.80, v.x, 0.0)
+        assertEquals(0.60, v.y, 0.00001)
     }
 
     @Test
     fun testAdd() {
-        val v1 = Vector(2.0, 2.0)
+        var v1 = Vector(2.0, 2.0)
         val v2 = Vector(1.0, 4.0)
-        assertEquals(Vector(3.0, 6.0), v1.add(v2))
-        assertEquals(Vector(3.0, 6.0), v2.add(v1))
+
+        // Adding a value mutates the vector
+        v1.add(v2)
+        assertEquals(3.0, v1.x)
+        assertEquals(6.0, v1.y)
+
+        // reset v1, then test adding in the other direction works the same
+        v1 = Vector(2.0, 2.0)
+        v2.add(v1)
+        assertEquals(3.0, v2.x)
+        assertEquals(6.0, v2.y)
     }
 
     @Test
     fun testSubtract() {
-        val v1 = Vector(-1.0, 5.0)
+        var v1 = Vector(-1.0, 5.0)
         val v2 = Vector(4.0, 12.0)
-        assertEquals(Vector(-5.0, -7.0), v1.subtract(v2))
-        assertEquals(Vector(5.0, 7.0), v2.subtract(v1))
+
+        // Subtracting a value mutates the vector
+        v1.subtract(v2)
+        assertEquals(-5.0, v1.x)
+        assertEquals(-7.0, v1.y)
+
+        // reset v1, then test subtracting in the other direction works as expected
+        v1 = Vector(-1.0, 5.0)
+        v2.subtract(v1)
+        assertEquals(5.0, v2.x)
+        assertEquals(7.0, v2.y)
     }
 
     @Test
@@ -91,7 +119,7 @@ class VectorTest {
         val v = Vector(4.0, 3.0)
         assertEquals(5.0, v.magnitude, 0.0)
 
-        val rotated90Degrees = v.rotate(Math.PI / 2)
+        val rotated90Degrees = v.copy().rotate(Math.PI / 2)
         assertNotEquals(v, rotated90Degrees)
         assertEquals(5.0, rotated90Degrees.magnitude, 0.0)
     }
@@ -101,7 +129,7 @@ class VectorTest {
         val v = Vector(4.0, 3.0)
         assertEquals(5.0, v.magnitude, 0.0)
 
-        val rotated = v.rotateTo(Point(-2.0, -2.0))
+        val rotated = v.copy().rotateTo(Point(-2.0, -2.0))
         assertNotEquals(v, rotated)
         assertEquals(5.0, rotated.magnitude, 0.005)
     }

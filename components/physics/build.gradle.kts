@@ -15,7 +15,6 @@ java {
 
 dependencies {
     api(project(":components:core"))
-    api("org.apache.commons:commons-math3:3.6.1")
     testImplementation(project(":components:jfx"))
 }
 

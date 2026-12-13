@@ -3,11 +3,8 @@ package org.storm.engine.example
 import org.storm.core.graphics.render.Renderable
 import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.render.brush.Color
-import org.storm.core.transform.Transform
 import org.storm.engine.physicsProxyAABB
 import org.storm.physics.PhysicsProxy
-import org.storm.physics.math.collision.Collider
-import org.storm.physics.math.geometry.shapes.AABB
 
 class ImmovableRect(
     x: Double,

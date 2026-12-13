@@ -10,16 +10,20 @@ import org.storm.physics.body.RigidBody
 import org.storm.physics.body.StaticBody
 import org.storm.physics.events.CollisionEvent
 import org.storm.physics.events.getCollisionEventStream
-import org.storm.physics.math.collision.CollisionResolver
-import org.storm.physics.math.collision.impulse.ImpulseCollisionResolver
+import org.storm.physics.math.Vector
+import org.storm.physics.math.collision.detectors.CollisionDetector
+import org.storm.physics.math.collision.detectors.SeparationAxisTheoremCollisionDetector
+import org.storm.physics.math.collision.solvers.CollisionSolver
+import org.storm.physics.math.collision.solvers.PositionSolver
+import org.storm.physics.math.collision.solvers.SolidImpulseSolver
 import org.storm.physics.math.geometry.shapes.CollidableShape
 import org.storm.physics.structures.QuadrantTree
 import org.storm.physics.structures.SpatialDataStructure
+import kotlin.math.max
 
 /**
- * A PhysicsEngine is an abstract representation of a game engine's physics core. A PhysicsEngine deals with applying
- * forces to Entities within the game and dealing with standard collisions. Physics using this engine are done using
- * arbitrary units in the form of doubles, they may not be 1:1 with pixels.
+ * A simple, yet, customizable [PhysicsEngine] that handles forces and collisions for game objects through [PhysicsProxy]
+ * objects. All math is done with arbitrary units, *not pixels*.
  */
 class StormPhysicsEngine(
     private val collisionStructure: SpatialDataStructure<PhysicsProxy> = QuadrantTree(
@@ -27,10 +31,14 @@ class StormPhysicsEngine(
         Context.RESOLUTION_IN_UNITS.width,
         Context.RESOLUTION_IN_UNITS.height
     ),
-    private val collisionResolver: CollisionResolver = ImpulseCollisionResolver
+    private val collisionDetector: CollisionDetector = SeparationAxisTheoremCollisionDetector,
+    private val collisionSolvers: List<CollisionSolver> = listOf(PositionSolver(), SolidImpulseSolver)
 ) : PhysicsEngine, Renderable {
 
     companion object {
+        private const val POSITIONAL_CORRECTION_ADJUSTMENT = 0.2 // This is in pixels as the unit conversion is up to the user
+        private const val POSITIONAL_CORRECTION_THRESHOLD = 0.01 // This is in pixels as the unit conversion is up to the user
+
         private const val MINIMUM_REST_VELOCITY = 0.0001 // In pixels as the unit conversion is up to the User
     }
 
@@ -94,8 +102,8 @@ class StormPhysicsEngine(
 
     /**
      * Handles collision checks for the given [PhysicsProxy] against the rest of the loaded [PhysicsProxy] objects this
-     * simulation step. This utilizes a [CollisionResolver] to handle the actual collision checking and resolution in
-     * a single step.
+     * simulation step. Detection is done using the provided [CollisionDetector] and upon a collision *all*
+     * [CollisionSolver]s are called *in order* to resolve the collision.
      *
      * @param proxy [PhysicsProxy] to check and resolve collisions for
      */
@@ -109,9 +117,13 @@ class StormPhysicsEngine(
                 // skip the logic below since it's already been done.
                 if (!recordCollisionCheck(section, neighbourSection)) continue
 
-                val collided = this.collisionResolver.resolve(proxy, section, neighbour, neighbourSection)
+                // Check for collision, if a non-zero mtv is returned then a collision has occurred
+                val mtv = this.collisionDetector.calculateMtv(section, neighbourSection)
+                if (mtv === Vector.ZERO_VECTOR) return
 
-                if (!collided) continue
+                for (solver in this.collisionSolvers) {
+                    solver.solve(proxy, neighbour, mtv)
+                }
 
                 // Create an event to let listeners act on the collision as needed
                 createCollisionEvent(

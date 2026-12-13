@@ -1,18 +1,19 @@
 package org.storm.physics.math
 
-import org.apache.commons.math3.util.FastMath
 import org.storm.core.graphics.geometry.Point
-import java.util.Objects
 import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
- * A Vector is an immutable representation of a mathematical vector in 2D vector space (not a geometric vector).
- * The x and y values of a Vector are arbitrary *unit* values for the 2D space. They may not be 1:1 with pixels on the
- * screen.
+ * A Vector is a representation of a mathematical vector in 2D vector space (not a geometric vector). The x and y
+ * values of a Vector are arbitrary *unit* values for the 2D space. They may not be 1:1 with pixels on the screen.
  */
-data class Vector(
-    val x: Double,
-    val y: Double
+class Vector(
+    x: Double,
+    y: Double
 ) {
 
     companion object {
@@ -31,136 +32,188 @@ data class Vector(
 
     constructor(start: Point, end: Point) : this(end.x - start.x, end.y - start.y)
 
-    // The mathematical squared magnitude of this Vector
+    var x: Double = x
+        set(value) {
+            if (field == value) return
+            field = value
+            this.magnitude = Double.NaN
+        }
+
+    var y: Double = y
+        set(value) {
+            if (field == value) return
+            field = value
+            this.magnitude = Double.NaN
+        }
+
     val squaredMagnitude: Double get() = this.dot(this)
 
     // Purposely we don't calculate this unless needed as it is expensive and not always needed
-    var magnitude: Double = Double.POSITIVE_INFINITY
+    var magnitude: Double = Double.NaN
         get() {
             // Vectors in our use cases will always have a finite magnitude so this check is safe
-            if (field == Double.POSITIVE_INFINITY) {
-                field = FastMath.sqrt(this.squaredMagnitude)
+            if (field.isNaN()) {
+                field = sqrt(this.squaredMagnitude)
             }
             return field
         }
         private set
 
-    // Purposely we don't create this unless needed as it is expensive and not always needed
-    var normalized: Vector = ZERO_VECTOR
-        get() {
-            // Calculate the normalized form of this Vector if it's not the Zero Vector
-            if (field == ZERO_VECTOR && this != ZERO_VECTOR) {
-                field = this.scale(1 / this.magnitude)
-            }
-            return field
-        }
-        private set
+    // Returns a copy of this Vector that is normalized
+    val normalized: Vector get() {
+        val original = this.copy()
+        original.scale(1 / this.magnitude)
+        return original
+    }
 
     // Clockwise normal (< -y, x >) of this Vector
-    val clockwiseNormal: Vector get() = Vector(y, -x)
+    val clockwiseNormal: Vector get() = Vector(this.y, -this.x)
 
     // Counterclockwise normal (< y, -x >) of this Vector
-    val counterClockwiseNormal: Vector get() = Vector(-y, x)
+    val counterClockwiseNormal: Vector get() = Vector(-this.y, this.x)
 
     /**
-     * @param u Vector to project onto
-     * @return the mathematical projection of this Vector onto Vector u
+     * @param v Vector to project onto
+     * @return the projection of this Vector onto Vector u
      */
-    fun projection(u: Vector): Vector {
-        return this.scale(dot(u) / this.squaredMagnitude)
+    fun projection(v: Vector): Vector {
+        val original = this.copy()
+        original.scale(original.dot(v) / this.squaredMagnitude)
+        return original
     }
 
     /**
      * @param v Vector to dot product with
-     * @return the mathematical dot product between the two Vectors
+     * @return the dot product between the two Vectors
      */
     fun dot(v: Vector): Double {
-        return x * v.x + y * v.y
+        return this.x * v.x + this.y * v.y
     }
 
     /**
      * @param factor scalar factor to multiply the vector by
-     * @return new Vector scaled by the given factor
+     * @return This Vector scaled by the given factor
      */
     fun scale(factor: Double): Vector {
-        return Vector(x * factor, y * factor)
+        this.x *= factor
+        this.y *= factor
+        return this
     }
 
     /**
+     * @return This Vector normalized
+     */
+    fun normalize(): Vector {
+        return this.scale(1 / this.magnitude)
+    }
+
+    /**
+     * Scales this Vector to the given [newMagnitude].
+     *
      * @param newMagnitude new magnitude wanted for the Vector
-     * @return new Vector with the same direction as this Vector scaled to the given magnitude
+     * @return This Vector scaled to the given [newMagnitude]
      */
     fun scaleToMagnitude(newMagnitude: Double): Vector {
-        return if (this == ZERO_VECTOR) ZERO_VECTOR else scale(newMagnitude / this.magnitude)
+        return if (this == ZERO_VECTOR) {
+            ZERO_VECTOR
+        } else {
+            this.scale(newMagnitude / this.magnitude)
+        }
     }
 
     /**
-     * @return new Vector in opposite direction of this one
+     * @return This Vector flipped to face the opposite direction (180 degrees flip)
      */
     fun flip(): Vector {
-        return scale(-1.0)
+        return this.scale(-1.0)
+    }
+
+    /**
+     * @param point Point to rotate around
+     * @param angle angle in radians to rotate by
+     * @return This Vector rotated by the given angle *anticlockwise* around the given Point.
+     */
+    fun rotate(point: Point, angle: Double): Vector {
+        val cx = this.x
+        val cy = this.y
+        this.x = cos(angle) * (cx - point.x) - sin(angle) * (cy - point.y) + point.x
+        this.y = sin(angle) * (cx - point.x) + cos(angle) * (cy - point.y) + point.y
+        return this
     }
 
     /**
      * @param angle angle in radians to rotate by
-     * @return new Vector rotated by the given angle *anticlockwise* around the origin with the same magnitude
+     * @return This Vector rotated by the given angle *anticlockwise* around the origin
      */
     fun rotate(angle: Double): Vector {
         return this.rotate(Point(0.0, 0.0), angle)
     }
 
     /**
-     * @param point Point to rotate around
-     * @param angle angle in radians to rotate by
-     * @return new Vector rotated by the given angle *anticlockwise* around the given Point with the same magnitude
-     */
-    fun rotate(point: Point, angle: Double): Vector {
-        return Vector(
-            FastMath.cos(angle) * (x - point.x) - FastMath.sin(angle) * (y - point.y) + point.x,
-            FastMath.sin(angle) * (x - point.x) + FastMath.cos(angle) * (y - point.y) + point.y
-        )
-    }
-
-    /**
      * @param point Point to face
-     * @return new Vector which is rotated to face the given point but retains magnitude
+     * @return This Vector rotated to face the given Point.
      */
     fun rotateTo(point: Point): Vector {
-        return rotate(FastMath.atan2(FastMath.abs(x - point.x), FastMath.abs(y - point.y)))
+        return rotate(atan2(abs(this.x - point.x), abs(this.y - point.y)))
     }
 
     /**
-     * @param v Vector to add
-     * @return a new Vector which is the addition of this Vector and the given Vector
+     * @param x x coordinate to set the value to
+     * @param y y coordinate to set the value to
+     * @return This Vector with updated x and y values
      */
-    fun add(v: Vector): Vector {
-        return Vector(x + v.x, y + v.y)
+    fun set(x: Double, y: Double): Vector {
+        this.x = x
+        this.y = y
+        return this
     }
 
     /**
-     * @param dx x value adjustment of the vector
-     * @param dy y value adjustment of the vector
-     * @return a new Vector which is the addition of this Vector and the given dx and dy values
+     * @param v Vector to match x and y values with
+     * @return This Vector with updated x and y values
+     */
+    fun set(v: Vector): Vector {
+        return this.set(v.x, v.y)
+    }
+
+    /**
+     * @param dx x value adjustment of the Vector
+     * @param dy y value adjustment of the Vector
+     * @return This Vector with the (dx, dy) values added to it
      */
     fun add(dx: Double, dy: Double): Vector {
-        return Vector(x + dx, y + dy)
+        this.x += dx
+        this.y += dy
+        return this
+    }
+
+    /**
+     * @param dx x value adjustment of the Vector
+     * @param dy y value adjustment of the Vector
+     * @return This Vector with the (dx, dy) values subtracted from it
+     */
+    fun subtract(dx: Double, dy: Double): Vector {
+        this.x -= dx
+        this.y -= dy
+        return this
+    }
+
+    /**
+     * Adds the given Vector to this Vector.
+     *
+     * @param v Vector to add
+     * @return This Vector with the given Vector added to it
+     */
+    fun add(v: Vector): Vector {
+        return this.add(v.x, v.y)
     }
 
     /**
      * @param v Vector to subtract
-     * @return a new Vector which is the subtraction of this Vector and the given Vector
+     * @return This Vector with the given Vector subtracted from it
      */
     fun subtract(v: Vector): Vector {
-        return Vector(x - v.x, y - v.y)
-    }
-
-    /**
-     * @param dx x value adjustment of the vector
-     * @param dy y value adjustment of the vector
-     * @return a new Vector which is the subtraction of this Vector and the given dx and dy values
-     */
-    fun subtract(dx: Double, dy: Double): Vector {
-        return Vector(x - dx, y - dy)
+        return this.subtract(v.x, v.y)
     }
 
     /**
@@ -168,17 +221,36 @@ data class Vector(
      */
     fun toPoint(): Point = Point(x, y)
 
-    operator fun plus(v: Vector): Vector = this.add(v)
+    /**
+     * Returns a new Vector that is a copy of this Vector except you can override
+     * its x and y values.
+     *
+     * @return A copy of this Vector with x and y values potentially modified
+     */
+    fun copy(x: Double = this.x, y: Double = this.y): Vector {
+        return Vector(x, y)
+    }
 
-    operator fun minus(v: Vector): Vector = this.subtract(v)
+    operator fun plusAssign(v: Vector) {
+        this.add(v)
+    }
 
-    operator fun times(factor: Double): Vector = this.scale(factor)
+    operator fun minusAssign(v: Vector) {
+        this.subtract(v)
+    }
 
-    operator fun times(vector: Vector): Double = this.dot(vector)
+    operator fun timesAssign(factor: Double) {
+        this.scale(factor)
+    }
 
-    // Normally you don't have to explicitly override equals for data classes when you want the default behaviour,
-    // however, for something -0.0 and +0.0 super.equals(...) breaks and returns false when it should return true.
-    // Note: +0.0 == -0.0 == true by IEEE standard
+    operator fun times(vector: Vector) = this.dot(vector)
+
+    operator fun component1(): Double = this.x
+
+    operator fun component2(): Double = this.y
+
+    // For some reason, -0.0 and +0.0 with the Double.equals breaks and returns false when it should return true
+    // based on IEEE standard. Need to override that here.
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (other !is Vector) return false
@@ -188,5 +260,9 @@ data class Vector(
 
     override fun hashCode(): Int {
         return 31 * (this.x / COMPARISON_DELTA).toInt() * (this.y / COMPARISON_DELTA).toInt()
+    }
+
+    override fun toString(): String {
+        return "Vector(x=${this.x}, y=${this.y})"
     }
 }

@@ -1,10 +1,10 @@
 package org.storm.physics.math.geometry
 
-import org.apache.commons.math3.util.FastMath
 import org.storm.core.graphics.geometry.Line
 import org.storm.core.graphics.geometry.Point
 import org.storm.physics.math.Vector
 import org.storm.physics.math.extensions.getDistance
+import kotlin.math.sqrt
 
 /**
  * An extension of the graphical Line with useful functionality for math calculations
@@ -24,7 +24,7 @@ class Line(
         xDiff * xDiff + yDiff * yDiff
     }
 
-    val length: Double = FastMath.sqrt(this.squaredLength)
+    val length: Double = sqrt(this.squaredLength)
 
     constructor(x1: Double, y1: Double, x2: Double, y2: Double) : this(Point(x1, y1), Point(x2, y2))
 
