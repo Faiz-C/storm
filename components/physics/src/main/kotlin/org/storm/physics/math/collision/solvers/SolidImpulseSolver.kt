@@ -43,7 +43,7 @@ object SolidImpulseSolver: CollisionSolver {
             }
         }
 
-        when (val body = p1.physicsBody) {
+        when (val body = p2.physicsBody) {
             is RigidBody -> {
                 p2InverseMass = body.inverseMass
                 p2Velocity = body.velocity
@@ -69,12 +69,12 @@ object SolidImpulseSolver: CollisionSolver {
         val minRestitution = min(c1.restitution, c2.restitution) // minimum restitution constant is used
         val impulse = -(1.0 + minRestitution) * contactVelocity / inverseMassSum
         val p1Impulse = impulse * p1InverseMass
-        val p2Impulse = impulse * p1InverseMass
+        val p2Impulse = impulse * p2InverseMass
 
         // Apply impulse vectors respectively. In the case of Kinematic or Static bodies these values
         // result in no changes
         p1Velocity.add(collisionNormal.x * p1Impulse, collisionNormal.y * p1Impulse)
-        p2Velocity.add(collisionNormal.x * p2Impulse, collisionNormal.y * p2Impulse)
+        p2Velocity.subtract(collisionNormal.x * p2Impulse, collisionNormal.y * p2Impulse)
     }
 
 }
