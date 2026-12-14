@@ -4,7 +4,7 @@ import kotlin.math.IEEErem
 import kotlin.math.PI
 
 fun linearInterpolate(start: Double, end: Double, alpha: Double): Double {
-    return start + (start - end) * alpha
+    return start + (end - start) * alpha
 }
 
 fun linearAngleInterpolation(start: Double, end: Double, alpha: Double): Double {
