@@ -79,7 +79,7 @@ class CircleCornerTestState : SwitchableState() {
         }
 
         // TODO: this is kinda jank, should update eventually
-        (this.player.proxy.physicsBody as RigidBody).velocity = Vector.ZERO_VECTOR
+        (this.player.proxy.physicsBody as RigidBody).velocity.set(Vector.ZERO_VECTOR)
         this.movementVectors.forEach { (action, vector) ->
             if (actionState.isActionHeld(action, 1)) {
                 (this.player.proxy.physicsBody as RigidBody).velocity += vector.scale(this.player.speed)

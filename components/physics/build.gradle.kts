@@ -76,7 +76,7 @@ fun setupJavaFx(exec: JavaExec) {
 
         // For some reason tasks are ignored by the JavaFx Plugin (because why not) so we have to
         // do what the plugin does ourselves
-        exec.jvmArgs = listOf(
+        exec.jvmArgs(
             "--module-path", exec.classpath.asPath,
             "--add-modules", "javafx.graphics",
             "-Djavafx.animation.fullspeed=true"

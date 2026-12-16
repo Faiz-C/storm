@@ -106,7 +106,14 @@ class VisualAtRestTest : Application() {
             repellingBall3,
             repellingBall4
         )) {
-            render(window)
+            window.renderingEngine.render {
+                this@VisualAtRestTest.physicsSimulator.physicsEngine.render(this, 0.0, 0.0)
+                platform.collider?.render(this, 0.0, 0.0)
+                repellingBall.collider?.render(this, 0.0, 0.0)
+                repellingBall2.collider?.render(this, 0.0, 0.0)
+                repellingBall3.collider?.render(this, 0.0, 0.0)
+                repellingBall4.collider?.render(this, 0.0, 0.0)
+            }
         }
 
         EventManager.registerJfxKeyEvents(window)
@@ -130,17 +137,6 @@ class VisualAtRestTest : Application() {
         physicsSimulator.simulate()
         stage.scene = window
         stage.show()
-    }
-
-    private fun render(window: JfxWindow) {
-        window.renderingEngine.render {
-            this@VisualAtRestTest.physicsSimulator.physicsEngine.render(this, 0.0, 0.0,)
-            platform.collider?.render(this, 0.0, 0.0,)
-            repellingBall.collider?.render(this, 0.0, 0.0,)
-            repellingBall2.collider?.render(this, 0.0, 0.0,)
-            repellingBall3.collider?.render(this, 0.0, 0.0,)
-            repellingBall4.collider?.render(this, 0.0, 0.0,)
-        }
     }
 
 }

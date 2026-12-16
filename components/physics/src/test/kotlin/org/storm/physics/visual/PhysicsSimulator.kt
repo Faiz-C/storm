@@ -1,21 +1,16 @@
 package org.storm.physics.visual
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.asCoroutineDispatcher
-import kotlinx.coroutines.javafx.JavaFx
-import kotlinx.coroutines.withContext
 import org.storm.core.event.EventManager
-import org.storm.core.extensions.scheduleOnInterval
 import org.storm.physics.PhysicsProxy
 import org.storm.physics.StormPhysicsEngine
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 class PhysicsSimulator(
     private val targetFps: Double,
     private val proxies: Set<PhysicsProxy>,
-    private val renderHandler: suspend () -> Unit
-) {
+    private val render: () -> Unit
+): Runnable {
 
     companion object {
         private fun toSeconds(nanoSeconds: Double): Double {
@@ -23,21 +18,21 @@ class PhysicsSimulator(
         }
     }
 
-    private val coroutineScope = CoroutineScope(Executors.newSingleThreadExecutor() {
-        Thread(it).apply { isDaemon = true }
-    }.asCoroutineDispatcher())
-
     val physicsEngine: StormPhysicsEngine = StormPhysicsEngine()
+
+    private val executor = Executors.newSingleThreadScheduledExecutor() {
+        Thread(it).apply { isDaemon = true }
+    }
 
     private var lastUpdateTime: Double = System.nanoTime().toDouble()
     private val fixedStepInterval: Double = 1000000000.0 / this.targetFps
     private var accumulator = 0.0
 
     fun simulate() {
-        coroutineScope.scheduleOnInterval((1000.0 / targetFps).toLong()) { this.run() }
+        executor.schedule(this, (1000.0 / targetFps).toLong(), TimeUnit.SECONDS)
     }
 
-    private suspend fun run() {
+    override fun run() {
         val now = System.nanoTime().toDouble()
         val elapsedFrameTime = now - lastUpdateTime
         lastUpdateTime = now
@@ -51,9 +46,7 @@ class PhysicsSimulator(
             lastUpdateTime += fixedStepInterval
         }
 
-        withContext(Dispatchers.JavaFx) {
-            renderHandler()
-        }
+        render()
     }
 
 }
