@@ -121,12 +121,6 @@ open class Polygon(
         return totalIntersections and 1 != 0 // Check if odd
     }
 
-    override fun render(context: RenderContext, x: Double, y: Double) {
-        context.withSettings(context.settings.copy(fill = true)) {
-            drawPolygon(vertices.map { it.toPixels() })
-        }
-    }
-
     override fun toString(): String = "ConvexPolygon(vertices=${this.vertices})"
 
     /**

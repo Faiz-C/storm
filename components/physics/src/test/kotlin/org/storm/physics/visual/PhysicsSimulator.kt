@@ -3,7 +3,9 @@ package org.storm.physics.visual
 import org.storm.core.event.EventManager
 import org.storm.physics.PhysicsProxy
 import org.storm.physics.StormPhysicsEngine
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
+import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 
 class PhysicsSimulator(
@@ -28,8 +30,19 @@ class PhysicsSimulator(
     private val fixedStepInterval: Double = 1000000000.0 / this.targetFps
     private var accumulator = 0.0
 
+    private lateinit var future: ScheduledFuture<*>
+
     fun simulate() {
-        executor.schedule(this, (1000.0 / targetFps).toLong(), TimeUnit.SECONDS)
+        this.future = executor.scheduleAtFixedRate(
+            this,
+            0,
+            (1000.0 / targetFps).toLong(),
+            TimeUnit.SECONDS
+        )
+    }
+
+    fun stop() {
+        this.future.cancel(true)
     }
 
     override fun run() {

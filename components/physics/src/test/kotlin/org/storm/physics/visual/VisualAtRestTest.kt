@@ -16,8 +16,8 @@ import org.storm.impl.jfx.graphics.JfxWindow
 import org.storm.physics.PhysicsProxy
 import org.storm.physics.body.RigidBody
 import org.storm.physics.body.StaticBody
-import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.Direction
+import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.geometry.shapes.AABB
 
 class VisualAtRestTest : Application() {
@@ -118,24 +118,27 @@ class VisualAtRestTest : Application() {
 
         EventManager.registerJfxKeyEvents(window)
 
-        runBlocking {
-            physicsSimulator.physicsEngine.paused = true
+        physicsSimulator.physicsEngine.paused = true
 
-            (repellingBall.physicsBody as RigidBody).addForce(Direction.SOUTH.vector.scale(10.0.units))
-            repellingBall.physicsBody.addForce(Direction.NORTH.vector.scale(30.0.units), 2.0)
-            (repellingBall2.physicsBody as RigidBody).addForce(Direction.SOUTH.vector.scale(30.0.units))
-            (repellingBall3.physicsBody as RigidBody).addForce(Direction.SOUTH.vector.scale(25.0.units))
-            (repellingBall4.physicsBody as RigidBody).addForce(Direction.SOUTH.vector.scale(25.0.units))
+        (repellingBall.physicsBody as RigidBody).addForce(Direction.SOUTH.vector.scale(10.0.units))
+        repellingBall.physicsBody.addForce(Direction.NORTH.vector.scale(30.0.units), 2.0)
+        (repellingBall2.physicsBody as RigidBody).addForce(Direction.SOUTH.vector.scale(30.0.units))
+        (repellingBall3.physicsBody as RigidBody).addForce(Direction.SOUTH.vector.scale(25.0.units))
+        (repellingBall4.physicsBody as RigidBody).addForce(Direction.SOUTH.vector.scale(25.0.units))
 
-            EventManager.getJfxKeyEventStream().subscribe {
-                if (it.code == KeyCode.SPACE && it.eventType == KeyEvent.KEY_PRESSED) {
-                    physicsSimulator.physicsEngine.paused = !physicsSimulator.physicsEngine.paused
-                }
+        EventManager.getJfxKeyEventStream().subscribe {
+            if (it.code == KeyCode.SPACE && it.eventType == KeyEvent.KEY_PRESSED) {
+                physicsSimulator.physicsEngine.paused = !physicsSimulator.physicsEngine.paused
             }
         }
 
+        window.renderingEngine.start()
         physicsSimulator.simulate()
         stage.scene = window
+        stage.onCloseRequest = {
+            window.renderingEngine.stop()
+            physicsSimulator.stop()
+        }
         stage.show()
     }
 
