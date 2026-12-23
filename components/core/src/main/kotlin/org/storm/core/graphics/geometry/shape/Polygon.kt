@@ -32,9 +32,7 @@ open class Polygon(
     }
 
     override fun render(context: RenderContext, x: Double, y: Double) {
-        context.withSettings(context.settings.copy(fill = true)) {
-            drawPolygon(vertices.map { it.toPixels() })
-        }
+        context.drawPolygon(vertices.map { it.toPixels() })
     }
 
     override fun toString(): String = "Polygon(vertices=$vertices)"

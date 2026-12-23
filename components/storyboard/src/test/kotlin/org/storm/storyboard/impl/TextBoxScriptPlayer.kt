@@ -5,7 +5,7 @@ import org.storm.core.context.RESOLUTION
 import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.render.brush.Color
 import org.storm.core.graphics.render.brush.Font
-import org.storm.core.graphics.render.Settings
+import org.storm.core.graphics.render.RenderSettings
 import org.storm.core.input.ActionState
 import org.storm.storyboard.dialogue.script.Script
 import org.storm.storyboard.dialogue.script.player.ScriptPlayer
@@ -53,12 +53,12 @@ class TextBoxScriptPlayer(script: Script) : ScriptPlayer(script) {
         context.drawRect(1.0, screenHeight - TEXT_BOX_HEIGHT - 40.0, 70.0, 40.0)
 
         // Draw the speaker
-        context.withSettings(Settings(fill = true, font = Font(size = 20.0, weight = 700))) {
+        context.withSettings(fill = true, font = Font(size = 20.0, weight = 700)) {
             drawText(speaker, 10.0, screenHeight - TEXT_BOX_HEIGHT - 30.0)
         }
 
         // Draw the current line of dialogue
-        context.withSettings(Settings(fill = true, font = Font(size = 20.0))) {
+        context.withSettings(fill = true, font = Font(size = 20.0)) {
             drawText(screenText, 5.0, screenHeight - TEXT_BOX_HEIGHT + 25.0)
         }
 
@@ -72,7 +72,7 @@ class TextBoxScriptPlayer(script: Script) : ScriptPlayer(script) {
                 Color.BLACK to "   $choice"
             }
 
-            context.withSettings(Settings(fill = true, color = color)) {
+            context.withSettings(fill = true, color = color) {
                 context.drawText(choiceText, 10.0, (screenHeight - TEXT_BOX_HEIGHT + 60.0) + (i * 20.0))
             }
         }

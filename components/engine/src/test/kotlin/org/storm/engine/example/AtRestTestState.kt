@@ -22,7 +22,7 @@ import org.storm.physics.math.Direction
 
 class AtRestTestState : SwitchableState() {
 
-    private val gravity = Direction.SOUTH.vector.scale(25.0.units)
+    private val gravity = Direction.SOUTH.vector().scale(25.0.units)
     private val resolution = Context.RESOLUTION_IN_UNITS
 
     private val platform = ImmovableRect(
@@ -68,10 +68,10 @@ class AtRestTestState : SwitchableState() {
     }
 
     override fun render(context: RenderContext, x: Double, y: Double) {
-        platform.render(context, x, y,)
+        platform.render(context, x, y)
         proxies.drop(1).forEach {
-            it.collider?.render(context, x, y,)
+            it.collider?.render(context, x, y)
         }
-        TelemetryTracker.render(context, x, y,)
+        TelemetryTracker.render(context, x, y)
     }
 }

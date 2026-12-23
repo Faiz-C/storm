@@ -1,13 +1,13 @@
 package org.storm.core.graphics.render.buffered
 
-import org.storm.core.graphics.render.Settings
+import org.storm.core.graphics.render.RenderSettings
 import org.storm.core.graphics.geometry.Point
 import org.storm.core.graphics.geometry.shape.Rectangle
 import org.storm.core.graphics.Image as FileImage
 
 sealed interface RenderCommand {
     // State Management
-    data class ChangeSettings(val settings: Settings): RenderCommand
+    data class ChangeSettings(val settings: RenderSettings): RenderCommand
     data class Clip(val boundary: Rectangle): RenderCommand
     object Save: RenderCommand
     object Restore: RenderCommand

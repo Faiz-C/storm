@@ -10,7 +10,6 @@ import org.storm.core.context.RESOLUTION_IN_UNITS
 import org.storm.core.event.EventManager
 import org.storm.core.extensions.units
 import org.storm.core.graphics.render.brush.Color
-import org.storm.core.graphics.render.Settings
 import org.storm.core.graphics.geometry.Point
 import org.storm.core.transform.Transform
 import org.storm.impl.jfx.extensions.getJfxKeyEventStream
@@ -118,8 +117,8 @@ class MultiPartBoundaryTest : Application() {
         runBlocking {
             physicsSimulator.physicsEngine.paused = true
 
-            (multiPartBoundaryEntity.physicsBody as RigidBody).addForce(Direction.NORTH_WEST.vector.scale(100.0.units), 0.1)
-            multiPartBoundaryEntity.physicsBody.addForce(Direction.NORTH.vector.scale(100.0.units), 0.1)
+            (multiPartBoundaryEntity.physicsBody as RigidBody).addForce(Direction.NORTH_WEST.vector().scale(100.0.units), 0.1)
+            multiPartBoundaryEntity.physicsBody.addForce(Direction.NORTH.vector().scale(100.0.units), 0.1)
 
             EventManager.getJfxKeyEventStream().subscribe {
                 if (it.code == KeyCode.SPACE && it.eventType == KeyEvent.KEY_PRESSED) {
@@ -137,13 +136,12 @@ class MultiPartBoundaryTest : Application() {
         window.renderingEngine.render {
             this@MultiPartBoundaryTest.physicsSimulator.physicsEngine.render(this, 0.0, 0.0)
             this@MultiPartBoundaryTest.proxies.forEach { p: PhysicsProxy ->
-                val canvasSettings = if (p.physicsBody is StaticBody) {
-                    Settings(color = Color(255.0, 0.0, 0.0, 1.0))
+                val color = if (p.physicsBody is StaticBody) {
+                    Color(255.0, 0.0, 0.0, 1.0)
                 } else {
-                    Settings(color = Color(0.0, 255.0, 0.0, 1.0))
+                    Color(0.0, 255.0, 0.0, 1.0)
                 }
-
-                this.withSettings(canvasSettings) {
+                this.withSettings(color = color) {
                     p.collider?.render(this, 0.0, 0.0,)
                 }
             }

@@ -15,6 +15,7 @@ import org.storm.core.telemetry.TelemetryTracker
 import org.storm.core.transform.Transform
 import org.storm.physics.PhysicsProxy
 import org.storm.physics.body.RigidBody
+import org.storm.physics.math.Direction
 import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.Vector
 import org.storm.physics.math.geometry.shapes.Circle
@@ -47,10 +48,10 @@ class CircleCornerTestState : SwitchableState() {
     )
 
     private val movementVectors = mapOf(
-        Controls.W to Vector.UNIT_NORTH,
-        Controls.S to Vector.UNIT_SOUTH,
-        Controls.A to Vector.UNIT_WEST,
-        Controls.D to Vector.UNIT_EAST,
+        Controls.W to Direction.NORTH.vector(),
+        Controls.S to Direction.SOUTH.vector(),
+        Controls.A to Direction.WEST.vector(),
+        Controls.D to Direction.EAST.vector()
     )
 
     override val proxies: Set<PhysicsProxy> = setOf(rect.proxy, player.proxy)
@@ -79,7 +80,7 @@ class CircleCornerTestState : SwitchableState() {
         }
 
         // TODO: this is kinda jank, should update eventually
-        (this.player.proxy.physicsBody as RigidBody).velocity.set(Vector.ZERO_VECTOR)
+        (this.player.proxy.physicsBody as RigidBody).velocity.set(Vector(0.0, 0.0))
         this.movementVectors.forEach { (action, vector) ->
             if (actionState.isActionHeld(action, 1)) {
                 (this.player.proxy.physicsBody as RigidBody).velocity += vector.scale(this.player.speed)
@@ -88,9 +89,9 @@ class CircleCornerTestState : SwitchableState() {
     }
 
     override fun render(context: RenderContext, x: Double, y: Double) {
-        this.rect.render(context, x, y,)
+        this.rect.render(context, x, y)
         this.player.proxy.collider?.render(context, x, y)
-        TelemetryTracker.render(context, x, y,)
+        TelemetryTracker.render(context, x, y)
     }
 
 }

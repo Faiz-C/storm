@@ -16,7 +16,7 @@ class ImmovableRect(
     val proxy: PhysicsProxy = physicsProxyAABB(x, y, width, height, Double.POSITIVE_INFINITY, 1.0)
 
     override fun render(context: RenderContext, x: Double, y: Double) {
-        context.withSettings(context.settings.copy(color = Color(255.0, 0.0, 0.0, 1.0))) {
+        context.withSettings(color = Color(255.0, 0.0, 0.0, 1.0)) {
             proxy.collider?.render(context, x, y)
         }
     }

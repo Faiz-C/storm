@@ -47,7 +47,7 @@ class SeparationAxisTheoremCollisionDetectorTest {
         val aabb = AABB(0.0, 0.0, 5.0, 5.0)
         val aabb2 = AABB(2.0, 3.0, 4.0, 2.0)
         val aabb3 = AABB(6.0, 0.0, 5.0, 5.0)
-        Assertions.assertEquals(Vector.ZERO_VECTOR, calculateMtv(aabb, aabb3))
+        Assertions.assertEquals(Vector.zeroVector, calculateMtv(aabb, aabb3))
         val mtv = calculateMtv(aabb, aabb2)
 
         // The math:
@@ -89,7 +89,7 @@ class SeparationAxisTheoremCollisionDetectorTest {
         Assertions.assertFalse(collided(c1, c2))
 
         val mtv = calculateMtv(c1, c3)
-        Assertions.assertNotEquals(Vector.ZERO_VECTOR, mtv)
+        Assertions.assertNotEquals(Vector.zeroVector, mtv)
 
         c1.translate(mtv.x, mtv.y)
         c3.translate(-mtv.x, -mtv.y)
@@ -101,7 +101,7 @@ class SeparationAxisTheoremCollisionDetectorTest {
         val r = AABB(25.0, 200.0, 300.0, 10.0)
         val c = Circle(50.0, 195.0, 10.0)
         val mtv = calculateMtv(r, c)
-        Assertions.assertNotEquals(Vector.ZERO_VECTOR, mtv)
+        Assertions.assertNotEquals(Vector.zeroVector, mtv)
 
         r.translate(mtv.x, mtv.y)
         c.translate(-mtv.x, -mtv.y)

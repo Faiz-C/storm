@@ -4,7 +4,6 @@ import javafx.application.Application
 import javafx.scene.input.KeyCode
 import javafx.scene.input.KeyEvent
 import javafx.stage.Stage
-import kotlinx.coroutines.runBlocking
 import org.storm.core.context.Context
 import org.storm.core.context.RESOLUTION_IN_UNITS
 import org.storm.core.event.EventManager
@@ -108,11 +107,14 @@ class VisualAtRestTest : Application() {
         )) {
             window.renderingEngine.render {
                 this@VisualAtRestTest.physicsSimulator.physicsEngine.render(this, 0.0, 0.0)
-                platform.collider?.render(this, 0.0, 0.0)
-                repellingBall.collider?.render(this, 0.0, 0.0)
-                repellingBall2.collider?.render(this, 0.0, 0.0)
-                repellingBall3.collider?.render(this, 0.0, 0.0)
-                repellingBall4.collider?.render(this, 0.0, 0.0)
+
+                this.withSettings(fill = true) {
+                    platform.collider?.render(this, 0.0, 0.0)
+                    repellingBall.collider?.render(this, 0.0, 0.0)
+                    repellingBall2.collider?.render(this, 0.0, 0.0)
+                    repellingBall3.collider?.render(this, 0.0, 0.0)
+                    repellingBall4.collider?.render(this, 0.0, 0.0)
+                }
             }
         }
 
@@ -120,11 +122,11 @@ class VisualAtRestTest : Application() {
 
         physicsSimulator.physicsEngine.paused = true
 
-        (repellingBall.physicsBody as RigidBody).addForce(Direction.SOUTH.vector.scale(10.0.units))
-        repellingBall.physicsBody.addForce(Direction.NORTH.vector.scale(30.0.units), 2.0)
-        (repellingBall2.physicsBody as RigidBody).addForce(Direction.SOUTH.vector.scale(30.0.units))
-        (repellingBall3.physicsBody as RigidBody).addForce(Direction.SOUTH.vector.scale(25.0.units))
-        (repellingBall4.physicsBody as RigidBody).addForce(Direction.SOUTH.vector.scale(25.0.units))
+        (repellingBall.physicsBody as RigidBody).addForce(Direction.SOUTH.vector().scale(10.0.units))
+        repellingBall.physicsBody.addForce(Direction.NORTH.vector().scale(30.0.units), 2.0)
+        (repellingBall2.physicsBody as RigidBody).addForce(Direction.SOUTH.vector().scale(30.0.units))
+        (repellingBall3.physicsBody as RigidBody).addForce(Direction.SOUTH.vector().scale(25.0.units))
+        (repellingBall4.physicsBody as RigidBody).addForce(Direction.SOUTH.vector().scale(25.0.units))
 
         EventManager.getJfxKeyEventStream().subscribe {
             if (it.code == KeyCode.SPACE && it.eventType == KeyEvent.KEY_PRESSED) {

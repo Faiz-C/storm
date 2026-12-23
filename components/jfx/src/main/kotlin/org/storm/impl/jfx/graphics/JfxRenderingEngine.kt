@@ -13,9 +13,8 @@ import org.storm.core.context.RESOLUTION
 import org.storm.core.graphics.Image
 import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.render.brush.FontMetrics
-import org.storm.core.graphics.render.Settings
+import org.storm.core.graphics.render.RenderSettings
 import org.storm.core.graphics.geometry.Point
-import org.storm.core.graphics.geometry.shape.Rectangle
 import org.storm.core.graphics.render.RenderingEngine
 import org.storm.core.graphics.render.buffered.BufferedRenderContext
 import org.storm.core.graphics.render.buffered.RenderBufferExchange
@@ -66,7 +65,7 @@ class JfxRenderingEngine(
 
     private val bufferExchange = RenderBufferExchange(bufferPoolSize, bufferSize)
     private val context = BufferedRenderContext()
-
+    private var settings: RenderSettings = RenderSettings()
     private var animationTimer = FrameLimitedAnimationTimer(DEFAULT_FPS, this::processBuffer)
 
     init {
@@ -117,14 +116,14 @@ class JfxRenderingEngine(
             // Actions
             is RenderCommand.Line -> this.gc.strokeLine(command.x1, command.y1, command.x2, command.y2)
             is RenderCommand.Text -> {
-                if (this.context.settings.fill) {
+                if (this.settings.fill) {
                     this.gc.fillText(command.text, command.x, command.y)
                 } else {
                     this.gc.strokeText(command.text, command.x, command.y)
                 }
             }
             is RenderCommand.Rect -> {
-                if (this.context.settings.fill) {
+                if (this.settings.fill) {
                     this.gc.fillRect(command.x, command.y, command.width, command.height)
                 } else {
                     this.gc.strokeRect(command.x, command.y, command.width, command.height)
@@ -137,7 +136,7 @@ class JfxRenderingEngine(
                 this.gc.clip()
             }
             is RenderCommand.Ellipse -> {
-                if (this.context.settings.fill) {
+                if (this.settings.fill) {
                     this.gc.fillOval(command.x, command.y, command.width, command.height)
                 } else {
                     this.gc.strokeOval(command.x, command.y, command.width, command.height)
@@ -148,7 +147,7 @@ class JfxRenderingEngine(
         }
     }
 
-    private fun onSettingsChange(settings: Settings) {
+    private fun onSettingsChange(settings: RenderSettings) {
         require(settings.alpha in 0.0..1.0) {
             "global alpha value must be within [0.0, 1.0]"
         }
@@ -163,6 +162,8 @@ class JfxRenderingEngine(
             settings.font.size
         )
         this.gc.globalAlpha = settings.alpha
+
+        this.settings = settings
     }
 
     private fun drawPolygon(points: List<Point>) {
@@ -176,7 +177,7 @@ class JfxRenderingEngine(
             yCoordinates[i] = y1
         }
 
-        if (this.context.settings.fill) {
+        if (this.settings.fill) {
             this.gc.fillPolygon(xCoordinates, yCoordinates, size)
         } else {
             this.gc.strokePolygon(xCoordinates, yCoordinates, size)

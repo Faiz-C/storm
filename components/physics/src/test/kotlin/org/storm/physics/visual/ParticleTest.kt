@@ -11,7 +11,6 @@ import org.storm.core.context.setResolution
 import org.storm.core.event.EventManager
 import org.storm.core.extensions.units
 import org.storm.core.graphics.render.brush.Color
-import org.storm.core.graphics.render.Settings
 import org.storm.core.graphics.geometry.Point
 import org.storm.core.graphics.Resolution
 import org.storm.core.transform.Transform
@@ -33,7 +32,7 @@ class ParticleTest : Application() {
     private val proxies: MutableSet<PhysicsProxy> = mutableSetOf()
 
     private lateinit var physicsSimulator: PhysicsSimulator
-    private val ballColour = Color(
+    private val ballColor = Color(
         ThreadLocalRandom.current().nextDouble(255.0),
         ThreadLocalRandom.current().nextDouble(255.0),
         ThreadLocalRandom.current().nextDouble(255.0),
@@ -110,7 +109,7 @@ class ParticleTest : Application() {
             physicsSimulator.physicsEngine.paused = true
 
             proxies.forEach {
-                (it.physicsBody as RigidBody).addForce(Direction.random().vector.scale(2.0.units), 0.1)
+                (it.physicsBody as RigidBody).addForce(Direction.random().vector().scale(2.0.units), 0.1)
             }
 
             EventManager.getJfxKeyEventStream().subscribe {
@@ -129,12 +128,12 @@ class ParticleTest : Application() {
         window.renderingEngine.render {
             this@ParticleTest.physicsSimulator.physicsEngine.render(this, 0.0, 0.0,)
             this@ParticleTest.proxies.forEach { p: PhysicsProxy ->
-                val canvasSettings = if (p.physicsBody is StaticBody) {
-                    Settings(color = Color(255.0, 0.0, 0.0, 1.0))
+                val color = if (p.physicsBody is StaticBody) {
+                    Color(255.0, 0.0, 0.0, 1.0)
                 } else {
-                    Settings(color = ballColour)
+                    ballColor
                 }
-                this.withSettings(canvasSettings) {
+                this.withSettings(color = color) {
                     p.collider?.render(this, 0.0, 0.0,)
                 }
             }

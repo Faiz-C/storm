@@ -11,23 +11,40 @@ import org.storm.core.graphics.render.brush.Font
  */
 abstract class RenderContext {
 
-    /**
-     * The current settings of the RenderContext
-     */
-    var settings: Settings = Settings()
+    var settings: RenderSettings = RenderSettings()
+        protected set
 
-    protected val settingHistory: ArrayDeque<Settings> = ArrayDeque()
+    protected val settingHistory: ArrayDeque<RenderSettings> = ArrayDeque()
 
     /**
      * Executes the given block of code using the given brush settings.
      *
-     * @param settings the Brush settings to use
-     * @param block the block of code to run
+     * @param thickness the thickness of the brush stroke
+     * @param color the colour of the brush
+     * @param fill whether to fill shapes (true) or just draw outlines (false)
+     * @param font the font to use for text
+     * @param alpha the global alpha value of the canvas
+     * @param block the block of code to run with these settings
      */
-    fun withSettings(settings: Settings, block: RenderContext.() -> Unit) {
+    fun withSettings(
+        thickness: Double = this.settings.thickness,
+        color: Color = this.settings.color,
+        fill: Boolean = this.settings.fill,
+        font: Font = this.settings.font,
+        alpha: Double = this.settings.alpha,
+        block: RenderContext.() -> Unit
+    ) {
+        val newSettings = this.settings.copy(
+            thickness = thickness,
+            color = color,
+            fill = fill,
+            font = font,
+            alpha = alpha
+        )
+
         try {
             this.settingHistory.add(this.settings)
-            this.settings = settings
+            this.settings = newSettings
             onSettingsChange(this.settings)
             block()
         } finally {
@@ -37,32 +54,11 @@ abstract class RenderContext {
     }
 
     /**
-     * Executes the given block of code using the given brush settings.
-     *
-     * @param thickness the thickness of the brush stroke
-     * @param color the color of the brush
-     * @param fill whether to fill shapes (true) or just draw outlines (false)
-     * @param font the font to use for text
-     * @param alpha the global alpha value of the canvas
-     * @param block the block of code to run with these settings
-     */
-    fun withSettings(
-        thickness: Double = settings.thickness,
-        color: Color = settings.color,
-        fill: Boolean = settings.fill,
-        font: Font = settings.font,
-        alpha: Double = settings.alpha,
-        block: RenderContext.() -> Unit
-    ) {
-        withSettings(Settings(thickness, color, fill, font, alpha), block)
-    }
-
-    /**
      * Triggered whenever settings are adjusted to allow for an implementation to take needed actions.
      *
      * @param settings the new Settings
      */
-    abstract fun onSettingsChange(settings: Settings)
+    abstract fun onSettingsChange(settings: RenderSettings)
 
     /**
      * Creates a clipping area based on the given boundary such that anything outside it does not

@@ -11,21 +11,10 @@ import kotlin.math.sqrt
  * A Vector is a representation of a mathematical vector in 2D vector space (not a geometric vector). The x and y
  * values of a Vector are arbitrary *unit* values for the 2D space. They may not be 1:1 with pixels on the screen.
  */
-class Vector(
-    x: Double,
-    y: Double
-) {
+class Vector(x: Double, y: Double) {
 
     companion object {
-        val ZERO_VECTOR = Vector(0.0, 0.0)
-        val UNIT_NORTH = Vector(0.0, -1.0)
-        val UNIT_NORTH_EAST = Vector(1.0, -1.0)
-        val UNIT_EAST = Vector(1.0, 0.0)
-        val UNIT_SOUTH_EAST = Vector(1.0, 1.0)
-        val UNIT_SOUTH = Vector(0.0, 1.0)
-        val UNIT_SOUTH_WEST = Vector(-1.0, 1.0)
-        val UNIT_WEST = Vector(-1.0, 0.0)
-        val UNIT_NORTH_WEST = Vector(-1.0, -1.0)
+        internal val zeroVector = Vector(0.0, 0.0)
 
         private const val COMPARISON_DELTA = 0.0001
     }
@@ -114,8 +103,8 @@ class Vector(
      * @return This Vector scaled to the given [newMagnitude]
      */
     fun scaleToMagnitude(newMagnitude: Double): Vector {
-        return if (this == ZERO_VECTOR) {
-            ZERO_VECTOR
+        return if (this == zeroVector) {
+            zeroVector
         } else {
             this.scale(newMagnitude / this.magnitude)
         }

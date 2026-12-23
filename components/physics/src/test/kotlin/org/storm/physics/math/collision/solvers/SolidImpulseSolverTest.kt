@@ -3,16 +3,9 @@ package org.storm.physics.math.collision.solvers
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import org.storm.core.transform.Transform
-import org.storm.physics.PhysicsProxy
-import org.storm.physics.body.PhysicsBody
 import org.storm.physics.body.RigidBody
-import org.storm.physics.body.StaticBody
 import org.storm.physics.math.Vector
-import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.collision.detectors.SeparationAxisTheoremCollisionDetector
-import org.storm.physics.math.geometry.shapes.AABB
-import org.storm.physics.math.geometry.shapes.CollidableShape
 
 class SolidImpulseSolverTest {
 
@@ -23,8 +16,8 @@ class SolidImpulseSolverTest {
 
     @AfterEach
     fun cleanUp() {
-        (p1.physicsBody as RigidBody).velocity.set(Vector.ZERO_VECTOR)
-        (p2.physicsBody as RigidBody).velocity.set(Vector.ZERO_VECTOR)
+        (p1.physicsBody as RigidBody).velocity.set(Vector.zeroVector)
+        (p2.physicsBody as RigidBody).velocity.set(Vector.zeroVector)
     }
 
     @Test

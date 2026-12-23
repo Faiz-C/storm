@@ -1,6 +1,5 @@
 package org.storm.physics.math.geometry.shapes
 
-import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.geometry.Point
 import org.storm.core.graphics.geometry.shape.Polygon
 import org.storm.physics.math.Interval

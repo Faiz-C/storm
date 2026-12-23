@@ -19,7 +19,6 @@ import org.storm.physics.math.collision.solvers.SolidImpulseSolver
 import org.storm.physics.math.geometry.shapes.CollidableShape
 import org.storm.physics.structures.QuadrantTree
 import org.storm.physics.structures.SpatialDataStructure
-import kotlin.math.max
 
 /**
  * A simple, yet, customizable [PhysicsEngine] that handles forces and collisions for game objects through [PhysicsProxy]
@@ -116,7 +115,7 @@ class StormPhysicsEngine(
 
                 // Check for collision, if a non-zero mtv is returned then a collision has occurred
                 val mtv = this.collisionDetector.calculateMtv(section, neighbourSection)
-                if (mtv === Vector.ZERO_VECTOR) return
+                if (mtv === Vector.zeroVector) return
 
                 for (solver in this.collisionSolvers) {
                     solver.solve(proxy, neighbour, mtv)

@@ -39,7 +39,7 @@ object SolidImpulseSolver: CollisionSolver {
             }
             StaticBody -> {
                 p1InverseMass = 0.0
-                p1Velocity = Vector.ZERO_VECTOR
+                p1Velocity = Vector.zeroVector
             }
         }
 
@@ -50,7 +50,7 @@ object SolidImpulseSolver: CollisionSolver {
             }
             StaticBody -> {
                 p2InverseMass = 0.0
-                p2Velocity = Vector.ZERO_VECTOR
+                p2Velocity = Vector.zeroVector
             }
         }
 

@@ -18,8 +18,8 @@ import org.storm.engine.physicsProxyCircle
 import org.storm.physics.PhysicsProxy
 import org.storm.physics.body.RigidBody
 import org.storm.physics.body.StaticBody
-import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.Direction
+import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.geometry.shapes.AABB
 import java.util.concurrent.ThreadLocalRandom
 
@@ -90,7 +90,7 @@ class ParticleTestState : SwitchableState() {
 
     override fun onRegister(soundManager: SoundManager) {
         proxies.forEach {
-            (it.physicsBody as? RigidBody)?.addForce(Direction.random().vector.scale(2.0.units), 0.1)
+            (it.physicsBody as? RigidBody)?.addForce(Direction.random().vector().scale(2.0.units), 0.1)
         }
     }
 
@@ -103,8 +103,8 @@ class ParticleTestState : SwitchableState() {
     }
 
     override fun render(context: RenderContext, x: Double, y: Double) {
-        super.render(context, x, y,)
-        TelemetryTracker.render(context, x, y,)
+        super.render(context, x, y)
+        TelemetryTracker.render(context, x, y)
     }
 
 }

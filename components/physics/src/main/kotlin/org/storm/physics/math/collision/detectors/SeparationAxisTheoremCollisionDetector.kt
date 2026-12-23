@@ -33,7 +33,7 @@ object SeparationAxisTheoremCollisionDetector: CollisionDetector {
         s1: CollidableShape,
         s2: CollidableShape
     ): Boolean {
-        return this.calculateMtv(s1, s2) !== Vector.ZERO_VECTOR
+        return this.calculateMtv(s1, s2) !== Vector.zeroVector
     }
 
     /**
@@ -47,7 +47,7 @@ object SeparationAxisTheoremCollisionDetector: CollisionDetector {
      * @return a Vector representing the MTV if the two polygons have collided, ZERO_VECTOR otherwise
      */
     private fun calcMtv(s1: CollidableShape, s2: CollidableShape): Vector {
-        var dv = Vector.ZERO_VECTOR
+        var dv = Vector.zeroVector
         var mag = Double.POSITIVE_INFINITY
 
         for (axis in axes(s1, s2)) {
@@ -55,7 +55,7 @@ object SeparationAxisTheoremCollisionDetector: CollisionDetector {
             val projection2 = s2.project(axis)
             val overlap = projection1.getOverlap(projection2)
             if (overlap <= 0) {
-                return Vector.ZERO_VECTOR
+                return Vector.zeroVector
             } else if (overlap < mag) {
                 mag = overlap
                 dv = axis
@@ -88,7 +88,7 @@ object SeparationAxisTheoremCollisionDetector: CollisionDetector {
     private fun calcCircleMtv(c1: Circle, c2: Circle): Vector {
         val distanceBetweenCenters = c2.center.getDistance(c1.center)
         val radiusSum = c1.radius + c2.radius
-        if (distanceBetweenCenters >= radiusSum) return Vector.ZERO_VECTOR
+        if (distanceBetweenCenters >= radiusSum) return Vector.zeroVector
         val mtvAngle = atan2(
             c2.center.y - c1.center.y,
             c2.center.x - c1.center.x

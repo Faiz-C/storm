@@ -8,18 +8,16 @@ import java.util.concurrent.ThreadLocalRandom
  *
  * More precise directions must be created on a use case basis
  */
-enum class Direction(
-    val vector: Vector
-) {
+enum class Direction {
 
-    NORTH(Vector.UNIT_NORTH),
-    NORTH_EAST(Vector.UNIT_NORTH_EAST),
-    EAST(Vector.UNIT_EAST),
-    SOUTH_EAST(Vector.UNIT_SOUTH_EAST),
-    SOUTH(Vector.UNIT_SOUTH),
-    SOUTH_WEST(Vector.UNIT_SOUTH_WEST),
-    WEST(Vector.UNIT_WEST),
-    NORTH_WEST(Vector.UNIT_NORTH_WEST);
+    NORTH,
+    NORTH_EAST,
+    EAST,
+    SOUTH_EAST,
+    SOUTH,
+    SOUTH_WEST,
+    WEST,
+    NORTH_WEST;
 
     companion object {
         fun random(): Direction {
@@ -35,4 +33,18 @@ enum class Direction(
             }
         }
     }
+
+    fun vector(): Vector {
+        return when (this) {
+            NORTH -> Vector(0.0, -1.0)
+            NORTH_EAST -> Vector(1.0, -1.0)
+            EAST -> Vector(1.0, 0.0)
+            SOUTH_EAST -> Vector(1.0, 1.0)
+            SOUTH -> Vector(0.0, 1.0)
+            SOUTH_WEST -> Vector(-1.0, 1.0)
+            WEST -> Vector(-1.0, 0.0)
+            NORTH_WEST -> Vector(-1.0, -1.0)
+        }
+    }
+
 }

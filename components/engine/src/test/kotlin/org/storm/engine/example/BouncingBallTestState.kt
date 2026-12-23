@@ -16,8 +16,8 @@ import org.storm.core.telemetry.TelemetryTracker
 import org.storm.core.transform.Transform
 import org.storm.physics.PhysicsProxy
 import org.storm.physics.body.RigidBody
-import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.Direction
+import org.storm.physics.math.collision.Collider
 import org.storm.physics.math.geometry.shapes.Circle
 
 class BouncingBallTestState : SwitchableState() {
@@ -73,7 +73,7 @@ class BouncingBallTestState : SwitchableState() {
         soundManager.add("bgm", bgm)
         soundManager.adjustAllVolume(0.1)
 
-        (this.proxies.last().physicsBody as RigidBody).addForce(Direction.SOUTH_EAST.vector.scale(100.0.units), 0.1)
+        (this.proxies.last().physicsBody as RigidBody).addForce(Direction.SOUTH_EAST.vector().scale(100.0.units), 0.1)
     }
 
     override fun onSwapOn(soundManager: SoundManager) {
