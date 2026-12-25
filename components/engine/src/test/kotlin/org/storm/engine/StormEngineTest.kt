@@ -28,7 +28,7 @@ class StormEngineTest : Application() {
         val inputManager = InputManager(maxInputDeadTimeMillis = 500.0)
         val stormEngine = StormEngine(
             renderingEngine = window.renderingEngine,
-            renderFps = 144,
+            renderFps = 120,
             logicFps = 60,
             inputManager = inputManager,
             soundManager = SoundManager()

@@ -1,11 +1,9 @@
 package org.storm.core.transform
 
-import org.storm.core.graphics.geometry.Geometric
-
 data class SimulationTransform(
     val current: Data = Data(),
     val previous: Data = Data()
-): Geometric {
+) {
 
     data class Data(
         var x: Double = 0.0,
@@ -48,7 +46,7 @@ data class SimulationTransform(
         this.save()
     }
 
-    override fun translate(dx: Double, dy: Double) {
+    fun translate(dx: Double, dy: Double) {
         this.current.x += dx
         this.current.y += dy
     }

@@ -1,8 +1,6 @@
 package org.storm.core.graphics.render.buffered
 
 import org.storm.core.graphics.Image
-import org.storm.core.graphics.geometry.Point
-import org.storm.core.graphics.geometry.shape.Rectangle
 import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.render.RenderSettings
 
@@ -40,10 +38,10 @@ class BufferedRenderContext: RenderContext() {
         this.buffer!!.add(RenderCommand.ChangeSettings(settings))
     }
 
-    override fun withClip(boundary: Rectangle, block: RenderContext.() -> Unit) {
+    override fun withRectClip(x: Double, y: Double, width: Double, height: Double, block: RenderContext.() -> Unit) {
         requireBuffer()
         this.buffer!!.add(RenderCommand.Save)
-        this.buffer!!.add(RenderCommand.Clip(boundary))
+        this.buffer!!.add(RenderCommand.RectClip(x, y, width, height))
         block()
         this.buffer!!.add(RenderCommand.Restore)
     }
@@ -68,9 +66,9 @@ class BufferedRenderContext: RenderContext() {
         this.buffer!!.add(RenderCommand.Ellipse(x, y, width, height))
     }
 
-    override fun drawPolygon(points: List<Point>) {
+    override fun drawPolygon(coordinates: DoubleArray) {
         requireBuffer()
-        this.buffer!!.add(RenderCommand.Polygon(points))
+        this.buffer!!.add(RenderCommand.Polygon(coordinates))
     }
 
     override fun drawImage(image: Image, x: Double, y: Double) {

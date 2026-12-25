@@ -1,7 +1,6 @@
 package org.storm.physics.math.collision.detectors
 
 import org.storm.physics.math.Vector
-import org.storm.physics.math.extensions.getDistance
 import org.storm.physics.math.geometry.shapes.Circle
 import org.storm.physics.math.geometry.shapes.CollidableShape
 import org.storm.physics.math.geometry.shapes.Polygon

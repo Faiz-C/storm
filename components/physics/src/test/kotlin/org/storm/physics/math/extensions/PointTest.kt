@@ -2,7 +2,7 @@ package org.storm.physics.math.extensions
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
-import org.storm.core.graphics.geometry.Point
+import org.storm.physics.math.geometry.Point
 
 class PointTest {
 

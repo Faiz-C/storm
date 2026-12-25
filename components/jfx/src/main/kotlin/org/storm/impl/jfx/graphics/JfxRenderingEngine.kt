@@ -14,7 +14,6 @@ import org.storm.core.graphics.Image
 import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.render.brush.FontMetrics
 import org.storm.core.graphics.render.RenderSettings
-import org.storm.core.graphics.geometry.Point
 import org.storm.core.graphics.render.RenderingEngine
 import org.storm.core.graphics.render.buffered.BufferedRenderContext
 import org.storm.core.graphics.render.buffered.RenderBufferExchange
@@ -129,10 +128,9 @@ class JfxRenderingEngine(
                     this.gc.strokeRect(command.x, command.y, command.width, command.height)
                 }
             }
-            is RenderCommand.Clip -> {
-                val boundary = command.boundary
+            is RenderCommand.RectClip -> {
                 this.gc.beginPath()
-                this.gc.rect(boundary.x, boundary.y, boundary.width, boundary.height)
+                this.gc.rect(command.x, command.y, command.width, command.height)
                 this.gc.clip()
             }
             is RenderCommand.Ellipse -> {
@@ -142,7 +140,7 @@ class JfxRenderingEngine(
                     this.gc.strokeOval(command.x, command.y, command.width, command.height)
                 }
             }
-            is RenderCommand.Polygon -> drawPolygon(command.points)
+            is RenderCommand.Polygon -> drawPolygon(command.coordinates)
             is RenderCommand.Image -> drawImage(command.image, command.x, command.y)
         }
     }
@@ -166,15 +164,20 @@ class JfxRenderingEngine(
         this.settings = settings
     }
 
-    private fun drawPolygon(points: List<Point>) {
-        val size = points.size
+    private fun drawPolygon(coordinates: DoubleArray) {
+        require(coordinates.size % 2 != 0) {
+            "given coordinates are not in pairs, the size of the array is not even"
+        }
+
+        val size = coordinates.size / 2
         val xCoordinates = DoubleArray(size)
         val yCoordinates = DoubleArray(size)
 
+        var j = 0
         for (i in 0 until size) {
-            val (x1, y1) = points[i]
-            xCoordinates[i] = x1
-            yCoordinates[i] = y1
+            xCoordinates[i] = coordinates[j]
+            yCoordinates[i] = coordinates[j + 1]
+            j += 2
         }
 
         if (this.settings.fill) {

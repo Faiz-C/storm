@@ -4,6 +4,7 @@ import org.storm.core.event.EventManager
 import org.storm.core.input.Action
 import org.storm.core.input.ActionState
 import org.storm.core.input.InputState
+import org.storm.core.transform.Transform
 import org.storm.engine.Controls
 import org.storm.engine.Controls.FIVE
 import org.storm.engine.Controls.FOUR
@@ -15,6 +16,8 @@ import org.storm.engine.events.getEngineEventStream
 import org.storm.engine.state.GameState
 
 abstract class SwitchableState : GameState {
+
+    override val transforms: Set<Transform> = this.proxies.map { it.transform }.toSet()
 
     override fun process(actionState: ActionState) {
         if (actionState.isFirstActivation(ONE)) {
@@ -37,13 +40,6 @@ abstract class SwitchableState : GameState {
             }.map { (key, value) ->
                 Controls.BINDINGS[key]!! to Action(value)
             }.toMap()
-
-        // Just for validating mouse inputs
-        //inputState.activeInputs["mouse-moved"]?.let {
-        //    val input = it.rawInput as MouseEvent
-        //    val pos = Point(input.x, input.y)
-        //    println("Mouse position: $pos, ${it.lastUpdateTime}")
-        //}
 
         return ActionState(activeActions)
     }

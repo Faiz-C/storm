@@ -2,7 +2,7 @@ package org.storm.physics.math.collision
 
 import org.storm.core.graphics.render.Renderable
 import org.storm.core.graphics.render.RenderContext
-import org.storm.core.graphics.geometry.Geometric
+import org.storm.physics.math.geometry.Geometric
 import org.storm.physics.math.geometry.shapes.CollidableShape
 
 /**

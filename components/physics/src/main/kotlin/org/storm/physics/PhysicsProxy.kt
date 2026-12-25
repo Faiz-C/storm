@@ -1,6 +1,6 @@
 package org.storm.physics
 
-import org.storm.core.graphics.geometry.Geometric
+import org.storm.physics.math.geometry.Geometric
 import org.storm.core.transform.Transform
 import org.storm.physics.body.PhysicsBody
 import org.storm.physics.body.StaticBody

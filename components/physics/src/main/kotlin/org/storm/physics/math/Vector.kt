@@ -1,6 +1,6 @@
 package org.storm.physics.math
 
-import org.storm.core.graphics.geometry.Point
+import org.storm.physics.math.geometry.Point
 import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos

@@ -2,8 +2,6 @@ package org.storm.core.graphics.render.buffered
 
 import org.junit.jupiter.api.Test
 import org.storm.core.graphics.Image
-import org.storm.core.graphics.geometry.Point
-import org.storm.core.graphics.geometry.shape.Rectangle
 
 class RenderBufferExchangeTest {
 
@@ -38,7 +36,7 @@ class RenderBufferExchangeTest {
             "Nothing should be set to render before the first usage"
         }
 
-        val polygonPoints = listOf(Point(0.0, 0.0), Point(5.0, 5.0), Point(5.0, 0.0))
+        val polygonCoordinates = doubleArrayOf(0.0, 0.0, 5.0, 5.0, 5.0, 0.0)
 
         this.bufferExchange.write {
             this.context.withBuffer(it) {
@@ -46,7 +44,7 @@ class RenderBufferExchangeTest {
                 this.drawText("hello", 5.0, 1.0)
                 this.drawRect(0.0, 0.0, 1.0, 1.0)
                 this.drawEllipse(5.0, 1.0, 5.0, 3.0)
-                this.drawPolygon(polygonPoints)
+                this.drawPolygon(polygonCoordinates)
                 this.drawImage(fakeImage, 1.0, 3.0)
             }
         }
@@ -56,7 +54,7 @@ class RenderBufferExchangeTest {
             RenderCommand.Text("hello", 5.0, 1.0),
             RenderCommand.Rect(0.0, 0.0, 1.0, 1.0),
             RenderCommand.Ellipse(5.0, 1.0, 5.0, 3.0),
-            RenderCommand.Polygon(polygonPoints),
+            RenderCommand.Polygon(polygonCoordinates),
             RenderCommand.Image(fakeImage, 1.0, 3.0)
         )
 
@@ -77,12 +75,10 @@ class RenderBufferExchangeTest {
             "Nothing should be set to render before the first usage"
         }
 
-        val boundary = Rectangle(0.0, 0.0, 1.0, 1.0)
-
         this.bufferExchange.write {
             this.context.withBuffer(it) {
                 this.withSettings(thickness = 1.0) {
-                    this.withClip(boundary) {
+                    this.withRectClip(0.0, 0.0, 1.0, 1.0) {
                         this.drawLine(0.0, 0.0, 2.0, 2.0)
                     }
                 }
@@ -92,7 +88,7 @@ class RenderBufferExchangeTest {
         val expectedCommands = listOf(
             RenderCommand.ChangeSettings(this.context.settings.copy(thickness = 1.0)),
             RenderCommand.Save,
-            RenderCommand.Clip(boundary),
+            RenderCommand.RectClip(0.0, 0.0, 1.0, 1.0),
             RenderCommand.Line(0.0, 0.0, 2.0, 2.0),
             RenderCommand.Restore,
             RenderCommand.ChangeSettings(this.context.settings)

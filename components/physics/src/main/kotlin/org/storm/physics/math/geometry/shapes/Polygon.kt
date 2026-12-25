@@ -1,27 +1,40 @@
 package org.storm.physics.math.geometry.shapes
 
-import org.storm.core.graphics.geometry.Point
-import org.storm.core.graphics.geometry.shape.Polygon
+import org.storm.physics.math.geometry.Point
+import org.storm.core.graphics.render.RenderContext
 import org.storm.physics.math.Interval
 import org.storm.physics.math.Vector
-import org.storm.physics.math.extensions.getSquaredDistance
-import org.storm.physics.math.extensions.toVector
 import org.storm.physics.math.geometry.Line
 import kotlin.math.acos
 import kotlin.math.max
 import kotlin.math.min
 
 /**
- * An extension of a graphical Polygon with added functionalities for calculations.
+ * Represents a polygon with N vertices in 2D space. Vertices are supplied in clockwise order such that edges would be
+ * (v_i, v_i+1).
  *
  * Calculate if it's convex just calculate all interior angles are <= 180
  */
-open class Polygon(
-    vararg vertices: Point
-) : Polygon(*vertices), CollidableShape {
+open class Polygon(vararg vertices: Point): CollidableShape {
 
     companion object {
         private const val RAY_CASTING_EPSILON = 0.00001
+    }
+
+    // Order and uniqueness matters for vertices
+    val vertices: List<Point> = run {
+        val vertices = vertices.distinct()
+
+        require(vertices.size > 2) { "a polygon must have a minimum of 3 distinct vertices" }
+
+        val first = vertices.first()
+
+        // May want to revisit this if it causes problems
+        require(vertices.any { it.x != first.x } || vertices.any { it.y != first.y }) {
+            "Not all vertices can fall on the same x or y coordinate"
+        }
+
+        vertices
     }
 
     // e_i = <v_i, v_{i+1}> and e_V = <v, v_0> where v_i is the ith vertex of the polygon.
@@ -50,12 +63,6 @@ open class Polygon(
         }
 
         return Point(nearest.x, nearest.y)
-    }
-
-    override fun translate(dx: Double, dy: Double) {
-        this.vertices.forEach { point -> point.translate(dx, dy) }
-        this.edges.forEach { edge -> edge.translate(dx, dy) }
-        this.center.translate(dx, dy)
     }
 
     /**
@@ -120,7 +127,25 @@ open class Polygon(
         return totalIntersections and 1 != 0 // Check if odd
     }
 
-    override fun toString(): String = "ConvexPolygon(vertices=${this.vertices})"
+    override fun translate(dx: Double, dy: Double) {
+        this.vertices.forEach { point -> point.translate(dx, dy) }
+        this.edges.forEach { edge -> edge.translate(dx, dy) }
+        this.center.translate(dx, dy)
+    }
+
+    override fun render(context: RenderContext, x: Double, y: Double) {
+        val coordinates = DoubleArray(vertices.size * 2)
+
+        var i = 0
+        for ((x, y) in this.vertices) {
+            coordinates[i++] = x
+            coordinates[i++] = y
+        }
+
+        context.drawPolygon(coordinates)
+    }
+
+    override fun toString(): String = "Polygon(vertices=${this.vertices})"
 
     /**
      * @return calculates and returns the centre of a generic ConvexPolygon

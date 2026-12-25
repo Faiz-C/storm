@@ -1,8 +1,9 @@
-package org.storm.core.graphics.geometry
+package org.storm.physics.math.geometry
 
 import org.storm.core.extensions.pixels
 import org.storm.core.graphics.render.RenderContext
 import org.storm.core.graphics.render.Renderable
+import org.storm.physics.math.Vector
 import kotlin.math.abs
 
 /**
@@ -17,6 +18,23 @@ data class Point(
     companion object {
         private const val COMPARISON_DELTA = 0.0001
     }
+
+    /**
+     * @param p Point to calculate distance to
+     * @return distance from this Point to the given Point p
+     */
+    fun getDistance(p: Point): Double = Line(this, p).length
+
+    /**
+     * @param p Point to calculate squared distance to
+     * @return squared distance from this Point to the given Point p
+     */
+    fun getSquaredDistance(p: Point): Double = Line(this, p).squaredLength
+
+    /**
+     * @return this Point as a Vector from the Origin
+     */
+    fun toVector(): Vector = Vector(this.x, this.y)
 
     /**
      * @returns A version of this Point with x and y values converted to pixels

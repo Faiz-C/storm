@@ -1,35 +1,28 @@
 package org.storm.physics.math.geometry.shapes
 
-import org.storm.core.graphics.geometry.Point
-import org.storm.core.graphics.geometry.shape.Circle
+import org.storm.physics.math.geometry.Point
 import org.storm.physics.math.Interval
 import org.storm.physics.math.Vector
-import org.storm.physics.math.extensions.getSquaredDistance
-import org.storm.physics.math.extensions.toVector
 
+/**
+ * A specific case of an Ellipse with the same vertical and horizontal radius.
+ */
 class Circle(
     center: Point,
-    radius: Double,
-) : Circle(center, radius), CollidableShape {
+    val radius: Double
+) : Ellipse(center, radius * 2, radius * 2) {
 
     constructor(x: Double, y: Double, radius: Double) : this(Point(x, y), radius)
 
-    override fun contains(p: Point): Boolean = this.center.getSquaredDistance(p) <= this.radius * this.radius
+    override fun contains(p: Point): Boolean {
+        return this.center.getSquaredDistance(p) <= this.radius * this.radius
+    }
 
     override fun project(axis: Vector): Interval {
         val projectionLength = this.center.toVector().dot(axis)
-        return Interval(projectionLength - radius, projectionLength + radius)
+        return Interval(projectionLength - this.radius, projectionLength + this.radius)
     }
 
-    override fun boundary(): AABB {
-        return AABB(
-            x = center.x - radius,
-            y = center.y - radius,
-            width = radius * 2,
-            height = radius * 2
-        )
-    }
-
-    override fun toString(): String = "Circle(center = $center, radius: $radius)"
+    override fun toString(): String = "Circle(center = ${this.center}, radius: ${this.radius})"
 
 }

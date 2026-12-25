@@ -1,16 +1,10 @@
 package org.storm.physics.math.geometry.shapes
 
-import org.storm.core.graphics.geometry.Point
-import org.storm.core.graphics.geometry.shape.Rectangle.Companion.BOTTOM_LEFT_POINT
-import org.storm.core.graphics.geometry.shape.Rectangle.Companion.BOTTOM_RIGHT_POINT
-import org.storm.core.graphics.geometry.shape.Rectangle.Companion.TOP_LEFT_POINT
-import org.storm.core.graphics.geometry.shape.Rectangle.Companion.TOP_RIGHT_POINT
-import org.storm.physics.math.extensions.getSquaredDistance
+import org.storm.physics.math.geometry.Point
 
 /**
  * An Axis Aligned Bounding Box (Rectangle) is a Polygon with four sides that is aligned with the x-axis and y-axis
- * accordingly. Note, this extends the Polygon class of this library instead of the Polygon of the core graphics library
- * because it's goal is to be used for math calculations rather than rendering graphics.
+ * accordingly.
  */
 class AABB(
     x: Double,
@@ -24,8 +18,15 @@ class AABB(
     Point(x, y + height)
 ) {
 
-    val x: Double get() = vertices[TOP_LEFT_POINT].x
-    val y: Double get() = vertices[TOP_LEFT_POINT].y
+    companion object {
+        const val TOP_LEFT_POINT = 0
+        const val TOP_RIGHT_POINT = 1
+        const val BOTTOM_RIGHT_POINT = 2
+        const val BOTTOM_LEFT_POINT = 3
+    }
+
+    val x: Double get() = this.vertices[TOP_LEFT_POINT].x
+    val y: Double get() = this.vertices[TOP_LEFT_POINT].y
 
     /**
      * @param aabb AxisAlignedRectangle to check against

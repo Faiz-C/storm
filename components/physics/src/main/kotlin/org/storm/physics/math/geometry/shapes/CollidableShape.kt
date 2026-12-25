@@ -1,7 +1,7 @@
 package org.storm.physics.math.geometry.shapes
 
-import org.storm.core.graphics.geometry.Geometric
-import org.storm.core.graphics.geometry.Point
+import org.storm.physics.math.geometry.Geometric
+import org.storm.physics.math.geometry.Point
 import org.storm.core.graphics.render.Renderable
 import org.storm.physics.math.Interval
 import org.storm.physics.math.Vector

@@ -2,7 +2,7 @@ package org.storm.physics.math.collision.detectors
 
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
-import org.storm.core.graphics.geometry.Point
+import org.storm.physics.math.geometry.Point
 import org.storm.physics.math.Vector
 import org.storm.physics.math.collision.detectors.SeparationAxisTheoremCollisionDetector.calculateMtv
 import org.storm.physics.math.collision.detectors.SeparationAxisTheoremCollisionDetector.collided

@@ -1,18 +1,18 @@
 package org.storm.physics.math.geometry
 
-import org.storm.core.graphics.geometry.Line
-import org.storm.core.graphics.geometry.Point
+import org.storm.core.extensions.pixels
+import org.storm.core.graphics.render.RenderContext
+import org.storm.core.graphics.render.Renderable
 import org.storm.physics.math.Vector
-import org.storm.physics.math.extensions.getDistance
 import kotlin.math.sqrt
 
 /**
- * An extension of the graphical Line with useful functionality for math calculations
+ * Represents a finite line segment in 2D space.
  */
-class Line(
-    start: Point,
-    end: Point
-): Line(start, end) {
+class Line(start: Point, end: Point): Geometric, Renderable {
+
+    val start = start.copy()
+    val end = end.copy()
 
     val vectorFromStart: Vector = Vector(this.start, this.end)
     val vectorFromEnd: Vector = Vector(this.end, this.start)
@@ -45,4 +45,21 @@ class Line(
     operator fun contains(p: Point): Boolean {
         return this.start.getDistance(p) + p.getDistance(end) == this.length
     }
+
+    override fun translate(dx: Double, dy: Double) {
+        this.start.translate(dx, dy)
+        this.end.translate(dx, dy)
+    }
+
+    override fun render(context: RenderContext, x: Double, y: Double) {
+        context.drawLine(
+            (x + start.x).pixels,
+            (y + start.y).pixels,
+            end.x.pixels,
+            end.y.pixels
+        )
+    }
+
+    override fun toString(): String = "Line(start=${this.start}, end=${this.end})"
+
 }

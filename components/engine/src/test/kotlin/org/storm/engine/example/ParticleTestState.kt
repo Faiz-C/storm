@@ -6,7 +6,7 @@ import org.storm.core.context.RESOLUTION_IN_UNITS
 import org.storm.core.event.EventManager
 import org.storm.core.extensions.units
 import org.storm.core.graphics.render.RenderContext
-import org.storm.core.graphics.geometry.Point
+import org.storm.physics.math.geometry.Point
 import org.storm.core.input.ActionState
 import org.storm.core.sound.SoundManager
 import org.storm.engine.Controls

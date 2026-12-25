@@ -1,8 +1,6 @@
 package org.storm.core.graphics.render
 
 import org.storm.core.graphics.Image
-import org.storm.core.graphics.geometry.Point
-import org.storm.core.graphics.geometry.shape.Rectangle
 import org.storm.core.graphics.render.brush.Color
 import org.storm.core.graphics.render.brush.Font
 
@@ -23,7 +21,7 @@ abstract class RenderContext {
      * @param color the colour of the brush
      * @param fill whether to fill shapes (true) or just draw outlines (false)
      * @param font the font to use for text
-     * @param alpha the global alpha value of the canvas
+     * @param alpha the global alpha value of the context
      * @param block the block of code to run with these settings
      */
     fun withSettings(
@@ -61,13 +59,15 @@ abstract class RenderContext {
     abstract fun onSettingsChange(settings: RenderSettings)
 
     /**
-     * Creates a clipping area based on the given boundary such that anything outside it does not
-     * get rendered
+     * Creates a rectangular clipping boundary such that anything outside it does not get rendered.
      *
-     * @param boundary The clipping boundary
-     * @param block The canvas rendering code to execute within this boundary
+     * @param x x coordinate of the top left corner of the clipping boundary
+     * @param y y coordinate of the top left corner of the clipping boundary
+     * @param width width of the clipping boundary
+     * @param height height of the clipping boundary
+     * @param block the rendering code to execute within this boundary
      */
-    abstract fun withClip(boundary: Rectangle, block: RenderContext.() -> Unit)
+    abstract fun withRectClip(x: Double, y: Double, width: Double, height: Double, block: RenderContext.() -> Unit)
 
     /**
      * Draws a line from (x1, y1) to (x2, y2)
@@ -109,11 +109,12 @@ abstract class RenderContext {
     abstract fun drawEllipse(x: Double, y: Double, width: Double, height: Double)
 
     /**
-     * Draws a polygon from the given list of points. The points are given in *clockwise* order.
+     * Draws a polygon from the given array of interweaved [x1, y1, x2, y2, ...] coordinates. The coordinate pairs
+     * should be the vertices of the polygon in *clockwise* order.
      *
-     * @param points the points of the polygon in *clockwise* order and in pixels
+     * @param coordinates an interweaved array of vertex coordinates
      */
-    abstract fun drawPolygon(points: List<Point>)
+    abstract fun drawPolygon(coordinates: DoubleArray)
 
     /**
      * Draws the given Image at the given coordinates. The coordinates represent the top left corner of the Image.
